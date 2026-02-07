@@ -1,0 +1,46 @@
+.env
+.env.local
+.env.*
+*.env
+secrets/
+keys/
+config/private/
+credentials.json
+service-account.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+pip-log.txt
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data files
+*.csv
+*.xlsx
+*.pkl
+*.h5
+*.model
+models/
+datasets/
+data/
+dataset/
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
