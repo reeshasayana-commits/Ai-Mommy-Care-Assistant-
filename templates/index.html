@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MommyCare - AI Pregnancy Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #FFE4EC, #E6F7FF, #FDF6E3);
+            background-size: 300% 300%;
+            animation: gradientFlow 20s ease infinite;
+            margin: 0;
+            padding: 2rem;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 1.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Parisienne', cursive;
+            font-size: 3rem;
+            color: #FF6F91;
+            text-align: center;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: #fff;
+            border: 2px solid #FF6F91;
+            border-radius: 25px;
+            color: #FF6F91;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: #FF6F91;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 111, 145, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard-overview {
+            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
+            color: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .progress-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #E6F7FF;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #FF6F91;
+            margin: 0.5rem 0;
+        }
+
+        .baby-growth-container {
+            text-align: center;
+            margin: 2rem 0;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .fruit-image {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 6px solid #FF6F91;
+            box-shadow: 0 8px 25px rgba(255, 111, 145, 0.4);
+            transition: all 0.5s ease;
+            background: white;
+        }
+
+        .fruit-image:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 12px 30px rgba(255, 111, 145, 0.6);
+        }
+
+        .fruit-comparison {
+            width: 220px;
+            height: 220px;
+            margin: 1.5rem auto;
+            background: linear-gradient(135deg, #FFE4EC, #FFC2D6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(255, 111, 145, 0.2);
+        }
+
+        .baby-message {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            font-style: italic;
+        }
+
+        .week-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .week-btn {
+            padding: 10px 20px;
+            background: #fff;
+            border: 2px solid #FF6F91;
+            border-radius: 20px;
+            color: #FF6F91;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .week-btn.active {
+            background: #FF6F91;
+            color: white;
+        }
+
+        .diet-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .diet-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .diet-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .diet-content {
+            padding: 1.5rem;
+        }
+
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .food-name {
+            font-weight: 600;
+        }
+
+        .food-benefit {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .exercise-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .exercise-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .exercise-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .exercise-icon {
+            width: 40px;
+            height: 40px;
+            background: #FF6F91;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .scan-section {
+            margin: 30px 0;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-scan {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .btn-scan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-scan:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .risk-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .risk-low { background: #28a745; }
+        .risk-medium { background: #ffc107; color: black; }
+        .risk-high { background: #dc3545; }
+
+        .analysis-text {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Quicksand', sans-serif;
+            line-height: 1.5;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            margin: 1rem 0;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .result-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+
+        .scan-upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 3rem;
+            text-align: center;
+            background: #f8f9ff;
+            margin: 2rem 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .scan-upload-area:hover {
+            background: #eef2ff;
+            border-color: #5a67d8;
+        }
+
+        .scan-upload-area i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .scan-schedule {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .report-actions {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .report-btn {
+            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .report-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 111, 145, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E6E6E6;
+            border-radius: 10px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-input:focus, select:focus {
+            outline: none;
+            border-color: #FF6F91;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 111, 145, 0.3);
+        }
+
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 0;
+        }
+
+        .floating-1 {
+            width: 100px;
+            height: 100px;
+            top: 10%;
+            left: 5%;
+            background: rgba(255, 111, 145, 0.2);
+        }
+
+        .floating-2 {
+            width: 150px;
+            height: 150px;
+            bottom: 10%;
+            right: 5%;
+            background: rgba(102, 126, 234, 0.2);
+        }
+
+        .floating-3 {
+            width: 80px;
+            height: 80px;
+            top: 50%;
+            right: 10%;
+            background: rgba(255, 193, 7, 0.2);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px 16px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            background: #eef2ff;
+            border-color: #5a67d8;
+        }
+
+        .ai-results-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #007bff;
+            display: none;
+        }
+
+        .recommendations-list {
+            list-style: none;
+            padding: 0;
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+        }
+
+        .recommendations-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .recommendations-list li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendations-list i {
+            color: #28a745;
+            margin-right: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            max-width: 400px;
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #f44336, #da190b);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+        }
+
+        .file-info {
+            margin-top: 0.5rem;
+            font-weight: 600;
+            color: #667eea;
+            padding: 8px 12px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+            
+            .dashboard {
+                padding: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .tab-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .scan-upload-area {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating decorative elements -->
+    <div class="floating-element floating-1"></div>
+    <div class="floating-element floating-2"></div>
+    <div class="floating-element floating-3"></div>
+
+    <!-- Notification System -->
+    <div id="notification" class="notification"></div>
+
+    <div class="dashboard">
+        <h1>MommyCare <span class="ai-badge">AI Assistant</span></h1>
+        
+        <div class="nav-tabs">
+            <button class="tab-btn active" data-tab="dashboard"><i class="fas fa-home"></i> Dashboard</button>
+            <button class="tab-btn" data-tab="baby-growth"><i class="fas fa-baby"></i> Baby Growth</button>
+            <button class="tab-btn" data-tab="diet-planner"><i class="fas fa-apple-alt"></i> Diet Planner</button>
+            <button class="tab-btn" data-tab="exercises"><i class="fas fa-running"></i> Exercises</button>
+            <button class="tab-btn" data-tab="scan-reports"><i class="fas fa-camera"></i> AI Scan Analyzer</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-overview">
+                <h2>Welcome to Your Pregnancy Journey! 👶</h2>
+                <p>Track your pregnancy progress and get personalized recommendations</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Enter Your Conception Date:</label>
+                <input type="date" id="conceptionDate" class="form-input">
+                <button id="calculateBtn" class="submit-btn" style="margin-top: 1rem;">Calculate Progress</button>
+            </div>
+
+            <div id="pregnancyResults" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fas fa-calendar-alt" style="font-size: 2rem; color: #FF6F91;"></i>
+                        <div class="stat-value" id="weeksPregnant">0</div>
+                        <p>Weeks Pregnant</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-baby" style="font-size: 2rem; color: #FF6F91;"></i>
+                        <div class="stat-value" id="trimester">First</div>
+                        <p>Trimester</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-birthday-cake" style="font-size: 2rem; color: #FF6F91;"></i>
+                        <div class="stat-value" id="dueDate">-</div>
+                        <p>Due Date</p>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock" style="font-size: 2rem; color: #FF6F91;"></i>
+                        <div class="stat-value" id="daysRemaining">280</div>
+                        <p>Days Remaining</p>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <h3>Pregnancy Progress</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Start</span>
+                        <span id="progressPercentage">0%</span>
+                        <span>Due Date</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Baby Growth Tab -->
+        <div id="baby-growth" class="tab-content">
+            <h2>Baby Growth Tracker 👶</h2>
+            <p>See how your baby is growing week by week</p>
+            
+            <div class="week-selector">
+                <button class="week-btn active" data-week="8">Week 8</button>
+                <button class="week-btn" data-week="12">Week 12</button>
+                <button class="week-btn" data-week="16">Week 16</button>
+                <button class="week-btn" data-week="20">Week 20</button>
+                <button class="week-btn" data-week="24">Week 24</button>
+                <button class="week-btn" data-week="28">Week 28</button>
+                <button class="week-btn" data-week="32">Week 32</button>
+                <button class="week-btn" data-week="36">Week 36</button>
+                <button class="week-btn" data-week="40">Week 40</button>
+            </div>
+            
+            <div class="baby-growth-container">
+                <div class="fruit-comparison">
+                    <img id="fruitImage" src="/static/fruit/strawberry.jpg" alt="Baby size fruit" class="fruit-image">
+                </div>
+                <h3 id="fruitName">Size of a Strawberry</h3>
+                <div class="baby-message" id="babyMessage">
+                    I'm growing so fast! My tiny fingers and toes are forming. 💖
+                </div>
+            </div>
+        </div>
+        
+        <!-- Diet Planner Tab -->
+        <div id="diet-planner" class="tab-content">
+            <h2>Nutrition & Diet Planner 🍎</h2>
+            <p>Get personalized diet recommendations for your trimester</p>
+            
+            <div class="form-group">
+                <label class="form-label">Select Your Trimester:</label>
+                <select id="trimesterSelect" class="form-input">
+                    <option value="First Trimester">First Trimester</option>
+                    <option value="Second Trimester">Second Trimester</option>
+                    <option value="Third Trimester">Third Trimester</option>
+                </select>
+                <button id="loadDietBtn" class="submit-btn" style="margin-top: 1rem;">Load Diet Plan</button>
+            </div>
+            
+            <div id="dietContent">
+                <!-- Diet content will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- Exercises Tab -->
+        <div id="exercises" class="tab-content">
+            <h2>Pregnancy Exercises 🤸‍♀</h2>
+            <p>Safe and effective exercises for each trimester</p>
+            
+            <div class="form-group">
+                <label class="form-label">Select Your Trimester:</label>
+                <select id="exerciseTrimesterSelect" class="form-input">
+                    <option value="First Trimester">First Trimester</option>
+                    <option value="Second Trimester">Second Trimester</option>
+                    <option value="Third Trimester">Third Trimester</option>
+                </select>
+                <button id="loadExercisesBtn" class="submit-btn" style="margin-top: 1rem;">Load Exercises</button>
+            </div>
+            
+            <div id="exerciseContent">
+                <!-- Exercise content will be loaded here -->
+            </div>
+        </div>
+        
+        <!-- AI Scan Analyzer Tab -->
+        <div id="scan-reports" class="tab-content">
+            <h2>AI Pregnancy Scan Analyzer 📷</h2>
+            <p>Upload your ultrasound scans for instant AI analysis and insights</p>
+            
+            <!-- AI Scan Analyzer Section -->
+            <div class="scan-section">
+                <h3><i class="fas fa-robot"></i> AI-Powered Scan Analysis</h3>
+                <p>Get comprehensive AI analysis of your pregnancy scans with risk assessment and clinical recommendations</p>
+                
+                <form id="aiScanForm" enctype="multipart/form-data">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Scan Type:</label>
+                            <select name="scan_type" id="scanType" class="form-input" required>
+                                <option value="USG Scan">Ultrasound (USG)</option>
+                                <option value="NT Scan">NT Scan</option>
+                                <option value="Anatomy Scan">Anatomy Scan</option>
+                                <option value="Growth Scan">Growth Scan</option>
+                                <option value="Doppler Scan">Doppler Study</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Gestational Weeks:</label>
+                            <input type="number" name="gestational_age" id="gestationalWeeks" class="form-input" 
+                                   min="6" max="42" value="12" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Upload Scan Image:</label>
+                        <div class="file-input-wrapper">
+                            <div class="file-input-label">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
+                                <div>Click to upload scan image</div>
+                                <small>Supported formats: JPG, PNG, JPEG (Max 16MB)</small>
+                            </div>
+                            <input type="file" name="file" id="scanFile" accept="image/*" required>
+                        </div>
+                        <div id="fileName" class="file-info"></div>
+                    </div>
+                    
+                    <button type="submit" class="btn-scan" id="analyzeBtn">
+                        <i class="fas fa-robot"></i> Analyze Scan with AI
+                    </button>
+                </form>
+                
+                <!-- AI Results Section -->
+                <div id="aiResults" class="ai-results-section">
+                    <h4 style="color: #007bff; margin-bottom: 1.5rem;">
+                        <i class="fas fa-brain"></i> AI Analysis Results
+                    </h4>
+                    
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <strong>Risk Level:</strong> 
+                            <span id="riskLevel" class="risk-badge risk-low" style="margin-left: 10px;">Low</span>
+                        </div>
+                        <div class="result-item">
+                            <strong>Confidence Score:</strong> 
+                            <span id="confidenceScore" style="font-weight: 600; margin-left: 10px;">85%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-section" style="margin-top: 2rem;">
+                        <h5 style="color: #555; margin-bottom: 1rem;">
+                            <i class="fas fa-clipboard-list"></i> Detailed Analysis:
+                        </h5>
+                        <div id="aiAnalysis" class="analysis-text">
+                            AI analysis results will appear here...
+                        </div>
+                    </div>
+                    
+                    <div class="recommendations-section" style="margin-top: 2rem;">
+                        <h5 style="color: #555; margin-bottom: 1rem;">
+                            <i class="fas fa-lightbulb"></i> Clinical Recommendations:
+                        </h5>
+                        <ul id="recommendationsList" class="recommendations-list">
+                            <li><i class="fas fa-check-circle"></i> Follow up with your healthcare provider</li>
+                            <li><i class="fas fa-check-circle"></i> Maintain regular prenatal checkups</li>
+                            <li><i class="fas fa-check-circle"></i> Discuss any concerns with your obstetrician</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="report-actions">
+                        <button class="report-btn" id="downloadReportBtn">
+                            <i class="fas fa-download"></i> Download AI Analysis Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scan Schedule -->
+            <div class="scan-schedule">
+                <h3><i class="fas fa-calendar-check"></i> Recommended Scan Schedule</h3>
+                <div id="scanSchedule">
+                    <div class="schedule-item">
+                        <span><strong>6-8 Weeks:</strong> Dating Scan</span>
+                        <span>Confirm pregnancy and due date</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span><strong>11-14 Weeks:</strong> NT Scan</span>
+                        <span>Nuchal translucency screening</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span><strong>18-22 Weeks:</strong> Anomaly Scan</span>
+                        <span>Detailed baby anatomy check</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span><strong>28-32 Weeks:</strong> Growth Scan</span>
+                        <span>Monitor baby's growth and position</span>
+                    </div>
+                    <div class="schedule-item">
+                        <span><strong>36-40 Weeks:</strong> Position Scan</span>
+                        <span>Check baby's position for delivery</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store current analysis data
+        let currentAnalysisData = null;
+
+        // Tab switching functionality
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                button.classList.add('active');
+                document.getElementById(button.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Notification system - FIXED TEMPLATE LITERAL
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type + ' show';
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Dashboard functionality
+        document.getElementById('calculateBtn').addEventListener('click', calculatePregnancy);
+
+        function calculatePregnancy() {
+            const conceptionDate = document.getElementById('conceptionDate').value;
+            
+            if (!conceptionDate) {
+                showNotification('Please select your conception date', 'error');
+                return;
+            }
+
+            fetch('/calculate_trimester', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ conception_date: conceptionDate })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('weeksPregnant').textContent = data.weeks;
+                    document.getElementById('trimester').textContent = data.trimester;
+                    document.getElementById('dueDate').textContent = data.due_date;
+                    document.getElementById('daysRemaining').textContent = data.days_remaining;
+                    document.getElementById('progressFill').style.width = data.progress_percentage + '%';
+                    document.getElementById('progressPercentage').textContent = Math.round(data.progress_percentage) + '%';
+                    
+                    document.getElementById('pregnancyResults').style.display = 'block';
+                    showNotification('Pregnancy progress calculated successfully!');
+                } else {
+                    showNotification('Error calculating pregnancy: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showNotification('Error calculating pregnancy', 'error');
+                console.error('Error:', error);
+            });
+        }
+
+        // Baby Growth functionality
+        document.querySelectorAll('.week-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.week-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                const week = button.dataset.week;
+                loadBabyGrowth(week);
+            });
+        });
+
+        function loadBabyGrowth(week) {
+            fetch('/baby_message?week=' + week)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('fruitName').textContent = 'Size of a ' + data.fruit;
+                    document.getElementById('babyMessage').textContent = data.message;
+                    
+                    // Update fruit image
+                    const fruitImage = document.getElementById('fruitImage');
+                    const fruitName = data.fruit.toLowerCase();
+                    const imagePath = '/static/fruit/' + fruitName + '.jpg';
+                    
+                    // Set the image source
+                    fruitImage.src = imagePath;
+                    fruitImage.alt = 'Cute ' + data.fruit + ' representing baby size at ' + week + ' weeks';
+                    fruitImage.title = 'Your baby is now the size of a ' + data.fruit + '!';
+                    
+                })
+                .catch(error => {
+                    console.error('Error loading baby growth:', error);
+                });
+        }
+
+        // Enhanced Diet Planner functionality
+        document.getElementById('loadDietBtn').addEventListener('click', loadDietPlan);
+
+        function loadDietPlan() {
+            const trimester = document.getElementById('trimesterSelect').value;
+            
+            fetch('/diet_planner?trimester=' + encodeURIComponent(trimester))
+                .then(response => response.json())
+                .then(data => {
+                    const dietContent = document.getElementById('dietContent');
+                    
+                    let html = '<div class="diet-cards">';
+                    
+                    // Vegetarian Foods Card
+                    html += '<div class="diet-card">';
+                    html += '<div class="diet-header"><h3><i class="fas fa-carrot"></i> Vegetarian Foods</h3></div>';
+                    html += '<div class="diet-content">';
+                    
+                    // Add vegetarian foods
+                    if (data.foods_to_eat_veg && data.foods_to_eat_veg.length > 0) {
+                        data.foods_to_eat_veg.forEach(food => {
+                            html += '<div class="food-item">';
+                            html += '<div>';
+                            html += '<div class="food-name">' + food.name + '</div>';
+                            html += '<div class="food-benefit">' + food.benefit + '</div>';
+                            html += '</div></div>';
+                        });
+                    }
+                    
+                    html += '</div></div>';
+                    
+                    // Non-Vegetarian Foods Card
+                    html += '<div class="diet-card">';
+                    html += '<div class="diet-header"><h3><i class="fas fa-drumstick-bite"></i> Non-Vegetarian Foods</h3></div>';
+                    html += '<div class="diet-content">';
+                    
+                    // Add non-vegetarian foods
+                    if (data.foods_to_eat_non_veg && data.foods_to_eat_non_veg.length > 0) {
+                        data.foods_to_eat_non_veg.forEach(food => {
+                            html += '<div class="food-item">';
+                            html += '<div>';
+                            html += '<div class="food-name">' + food.name + '</div>';
+                            html += '<div class="food-benefit">' + food.benefit + '</div>';
+                            html += '</div></div>';
+                        });
+                    }
+                    
+                    html += '</div></div>';
+                    
+                    // Dry Fruits Card
+                    html += '<div class="diet-card">';
+                    html += '<div class="diet-header" style="background: linear-gradient(135deg, #FFB74D, #FF9800);">';
+                    html += '<h3><i class="fas fa-seedling"></i> Dry Fruits & Nuts</h3></div>';
+                    html += '<div class="diet-content">';
+                    
+                    // Add dry fruits
+                    if (data.dry_fruits && data.dry_fruits.length > 0) {
+                        data.dry_fruits.forEach(food => {
+                            html += '<div class="food-item">';
+                            html += '<div>';
+                            html += '<div class="food-name">' + food.name + '</div>';
+                            html += '<div class="food-benefit">' + food.benefit + '</div>';
+                            html += '</div></div>';
+                        });
+                    }
+                    
+                    html += '</div></div>';
+                    
+                    // Fresh Fruits Card
+                    html += '<div class="diet-card">';
+                    html += '<div class="diet-header" style="background: linear-gradient(135deg, #4CAF50, #45a049);">';
+                    html += '<h3><i class="fas fa-apple-alt"></i> Fresh Fruits</h3></div>';
+                    html += '<div class="diet-content">';
+                    
+                    // Add fruits
+                    if (data.fruits && data.fruits.length > 0) {
+                        data.fruits.forEach(food => {
+                            html += '<div class="food-item">';
+                            html += '<div>';
+                            html += '<div class="food-name">' + food.name + '</div>';
+                            html += '<div class="food-benefit">' + food.benefit + '</div>';
+                            html += '</div></div>';
+                        });
+                    }
+                    
+                    html += '</div></div>';
+                    
+                    // Foods to Avoid Card
+                    html += '<div class="diet-card">';
+                    html += '<div class="diet-header" style="background: linear-gradient(135deg, #f44336, #d32f2f);">';
+                    html += '<h3><i class="fas fa-exclamation-triangle"></i> Foods to Avoid</h3></div>';
+                    html += '<div class="diet-content">';
+                    
+                    // Add foods to avoid
+                    if (data.foods_to_avoid && data.foods_to_avoid.length > 0) {
+                        data.foods_to_avoid.forEach(food => {
+                            html += '<div class="food-item">';
+                            html += '<div>';
+                            html += '<div class="food-name" style="color: #d32f2f;">' + food + '</div>';
+                            html += '</div></div>';
+                        });
+                    }
+                    
+                    html += '</div></div></div>';
+                    
+                    dietContent.innerHTML = html;
+                    showNotification('Diet plan loaded successfully!');
+                })
+                .catch(error => {
+                    console.error('Error loading diet plan:', error);
+                    showNotification('Error loading diet plan', 'error');
+                });
+        }
+
+        // Exercises functionality
+        document.getElementById('loadExercisesBtn').addEventListener('click', loadExercises);
+
+        function loadExercises() {
+            const trimester = document.getElementById('exerciseTrimesterSelect').value;
+            
+            fetch('/get_exercises?trimester=' + encodeURIComponent(trimester))
+                .then(response => response.json())
+                .then(data => {
+                    const exerciseContent = document.getElementById('exerciseContent');
+                    
+                    let html = '<div class="exercise-cards">';
+                    
+                    if (Array.isArray(data)) {
+                        data.forEach(exercise => {
+                            html += '<div class="exercise-card">';
+                            html += '<div class="exercise-header">';
+                            html += '<div class="exercise-icon"><i class="fas fa-running"></i></div>';
+                            html += '<h3>' + exercise.name + '</h3>';
+                            html += '</div>';
+                            html += '<p><strong>Duration:</strong> ' + exercise.duration + '</p>';
+                            html += '<p><strong>Benefits:</strong> ' + exercise.benefits + '</p>';
+                            html += '</div>';
+                        });
+                    }
+                    
+                    html += '</div>';
+                    
+                    exerciseContent.innerHTML = html;
+                    showNotification('Exercises loaded successfully!');
+                })
+                .catch(error => {
+                    console.error('Error loading exercises:', error);
+                    showNotification('Error loading exercises', 'error');
+                });
+        }
+
+        // AI Scan Analyzer functionality
+        document.getElementById('aiScanForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const originalText = analyzeBtn.innerHTML;
+            
+            try {
+                // Show loading state
+                analyzeBtn.innerHTML = '<div class="loading-spinner"></div> Analyzing with AI...';
+                analyzeBtn.disabled = true;
+                
+                console.log('🔄 Starting AI analysis...');
+                
+                const response = await fetch('/upload_scan', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                console.log('📊 AI Analysis result:', result);
+                
+                if (result.success) {
+                    // Store current analysis data for download
+                    currentAnalysisData = result;
+                    
+                    // Display results with proper formatting
+                    const riskLevel = result.risk_level || 'Low';
+                    document.getElementById('riskLevel').textContent = riskLevel;
+                    document.getElementById('riskLevel').className = 'risk-badge risk-' + riskLevel.toLowerCase();
+                    
+                    const confidenceScore = (result.confidence_score || 0.5) * 100;
+                    document.getElementById('confidenceScore').textContent = confidenceScore.toFixed(1) + '%';
+                    
+                    document.getElementById('aiAnalysis').textContent = result.ai_analysis || 'No analysis available';
+                    
+                    // Display recommendations
+                    const recommendationsList = document.getElementById('recommendationsList');
+                    recommendationsList.innerHTML = '';
+                    
+                    const recommendations = result.recommendations || [
+                        'Follow up with your healthcare provider for official interpretation',
+                        'Maintain regular prenatal checkups',
+                        'Discuss any concerns with your obstetrician'
+                    ];
+                    
+                    recommendations.forEach(rec => {
+                        const li = document.createElement('li');
+                        li.innerHTML = '<i class="fas fa-check-circle"></i>' + rec;
+                        recommendationsList.appendChild(li);
+                    });
+                    
+                    // Show results section
+                    document.getElementById('aiResults').style.display = 'block';
+                    
+                    // Scroll to results
+                    document.getElementById('aiResults').scrollIntoView({ behavior: 'smooth' });
+                    
+                    showNotification('✅ AI analysis completed successfully!');
+                    
+                } else {
+                    const errorMsg = result.error || result.ai_error || 'Unknown error occurred';
+                    showNotification('❌ AI Analysis Failed: ' + errorMsg, 'error');
+                    console.error('AI Analysis error:', errorMsg);
+                }
+            } catch (error) {
+                console.error('💥 Upload error:', error);
+                showNotification('❌ Upload failed: ' + error.message, 'error');
+            } finally {
+                analyzeBtn.innerHTML = '<i class="fas fa-robot"></i> Analyze Scan with AI';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        // Download report functionality
+        document.getElementById('downloadReportBtn').addEventListener('click', function() {
+            if (!currentAnalysisData) {
+                showNotification('No analysis data available to download', 'error');
+                return;
+            }
+
+            const params = new URLSearchParams({
+                filename: currentAnalysisData.filename || 'scan',
+                scan_type: currentAnalysisData.scan_type || 'USG Scan',
+                gestational_weeks: currentAnalysisData.gestational_age || '12',
+                ai_analysis: currentAnalysisData.ai_analysis || 'No analysis available',
+                risk_level: currentAnalysisData.risk_level || 'Low',
+                recommendations: Array.isArray(currentAnalysisData.recommendations) ? 
+                    currentAnalysisData.recommendations.join('\n') : 'Consult with healthcare provider'
+            });
+
+            window.open('/download_scan_report?' + params.toString(), '_blank');
+            showNotification('📄 PDF report download started!', 'info');
+        });
+
+        // File input display
+        document.getElementById('scanFile').addEventListener('change', function(e) {
+            const fileName = document.getElementById('fileName');
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                fileName.textContent = 'Selected: ' + file.name + ' (' + fileSize + ' MB)';
+                fileName.style.display = 'block';
+                
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp'];
+                if (!validTypes.includes(file.type)) {
+                    showNotification('❌ Please select a valid image file (JPEG, PNG, GIF, BMP).', 'error');
+                    this.value = '';
+                    fileName.style.display = 'none';
+                    return;
+                }
+                
+                // Validate file size (max 16MB)
+                const maxSize = 16 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    showNotification('❌ File too large. Please select an image smaller than 16MB.', 'error');
+                    this.value = '';
+                    fileName.style.display = 'none';
+                    return;
+                }
+                
+                showNotification('✅ File selected and ready for upload.', 'success');
+            } else {
+                fileName.style.display = 'none';
+            }
+        });
+
+        // Initialize default content when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load default baby growth
+            loadBabyGrowth('8');
+            
+            // Set default date to 8 weeks ago for demo
+            const defaultDate = new Date();
+            defaultDate.setDate(defaultDate.getDate() - (8 * 7));
+            document.getElementById('conceptionDate').valueAsDate = defaultDate;
+            
+            // Test AI connection on load
+            fetch('/test_ai')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.ai_working) {
+                        console.log('✅ AI is working correctly:', data.test_response);
+                        showNotification('🤖 Gemini AI is ready!', 'success');
+                    } else {
+                        console.warn('⚠ AI might have issues:', data.error);
+                        showNotification('⚠ AI analyzer has limited functionality', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('❌ AI test failed:', error);
+                    showNotification('❌ AI service unavailable', 'error');
+                });
+                
+            console.log('🚀 Pregnancy App initialized successfully!');
+        });
+    </script>
+</body>
+</html>
