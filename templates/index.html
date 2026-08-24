@@ -4,855 +4,300 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MommyCare - AI Pregnancy Assistant</title>
-    <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        cursive: ['Parisienne', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            100: '#FFE4EC',
+                            200: '#FFC2D6',
+                            300: '#FF8EAB',
+                            400: '#FF6F91',
+                            500: '#F43F5E',
+                            600: '#E11D48',
+                        },
+                        secondary: {
+                            DEFAULT: '#667eea',
+                            hover: '#5a67d8'
+                        }
+                    },
+                    animation: {
+                        'gradient-flow': 'gradientFlow 15s ease infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                    },
+                    keyframes: {
+                        gradientFlow: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Quicksand', sans-serif;
-            background: linear-gradient(135deg, #FFE4EC, #E6F7FF, #FDF6E3);
-            background-size: 300% 300%;
-            animation: gradientFlow 20s ease infinite;
-            margin: 0;
-            padding: 2rem;
-            color: #333;
-            position: relative;
-            overflow-x: hidden;
-            min-height: 100vh;
-        }
-
-        @keyframes gradientFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        .dashboard {
-            max-width: 1200px;
-            margin: auto;
-            background: rgba(255, 255, 255, 0.95);
-            border-radius: 20px;
-            padding: 2.5rem;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
-            backdrop-filter: blur(15px);
-            position: relative;
-            z-index: 1;
-            animation: fadeIn 1.2s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        h1 {
-            font-family: 'Parisienne', cursive;
-            font-size: 3rem;
-            color: #FF6F91;
-            text-align: center;
-            margin-bottom: 1rem;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .ai-badge {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            margin-left: 10px;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .nav-tabs {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            padding: 12px 24px;
-            background: #fff;
-            border: 2px solid #FF6F91;
-            border-radius: 25px;
-            color: #FF6F91;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: 'Quicksand', sans-serif;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tab-btn.active {
-            background: #FF6F91;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 111, 145, 0.3);
-        }
-
-        .tab-content {
-            display: none;
-            animation: slideUp 0.5s ease;
-        }
-
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        .dashboard-overview {
-            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
-            color: white;
-            border-radius: 20px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-
-        .progress-container {
-            background: white;
-            border-radius: 15px;
-            padding: 1.5rem;
-            margin: 1rem 0;
-        }
-
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: #E6F7FF;
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 1rem 0;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
-            border-radius: 10px;
-            transition: width 0.5s ease;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin: 2rem 0;
-        }
-
-        .stat-card {
-            background: white;
-            border-radius: 15px;
-            padding: 1.5rem;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #FF6F91;
-            margin: 0.5rem 0;
-        }
-
-        .baby-growth-container {
-            text-align: center;
-            margin: 2rem 0;
-            padding: 2rem;
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 20px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
-        }
-
-        .fruit-image {
-            width: 150px;
-            height: 150px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 6px solid #FF6F91;
-            box-shadow: 0 8px 25px rgba(255, 111, 145, 0.4);
-            transition: all 0.5s ease;
-            background: white;
-        }
-
-        .fruit-image:hover {
-            transform: scale(1.1) rotate(5deg);
-            box-shadow: 0 12px 30px rgba(255, 111, 145, 0.6);
-        }
-
-        .fruit-comparison {
-            width: 220px;
-            height: 220px;
-            margin: 1.5rem auto;
-            background: linear-gradient(135deg, #FFE4EC, #FFC2D6);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(255, 111, 145, 0.2);
-        }
-
-        .baby-message {
-            background: white;
-            border-radius: 15px;
-            padding: 1.5rem;
-            margin: 1rem 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            font-style: italic;
-        }
-
-        .week-selector {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 2rem 0;
-            flex-wrap: wrap;
-        }
-
-        .week-btn {
-            padding: 10px 20px;
-            background: #fff;
-            border: 2px solid #FF6F91;
-            border-radius: 20px;
-            color: #FF6F91;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .week-btn.active {
-            background: #FF6F91;
-            color: white;
-        }
-
-        .diet-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .diet-card {
-            background: white;
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .diet-header {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            padding: 1.5rem;
-            text-align: center;
-        }
-
-        .diet-content {
-            padding: 1.5rem;
-        }
-
-        .food-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.8rem 0;
-            border-bottom: 1px solid #eee;
-        }
-
-        .food-name {
-            font-weight: 600;
-        }
-
-        .food-benefit {
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        .exercise-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin: 2rem 0;
-        }
-
-        .exercise-card {
-            background: white;
-            border-radius: 15px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .exercise-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 1rem;
-        }
-
-        .exercise-icon {
-            width: 40px;
-            height: 40px;
-            background: #FF6F91;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-        }
-
-        .scan-section {
-            margin: 30px 0;
-            padding: 25px;
-            background: #f8f9fa;
-            border-radius: 15px;
-            border: 2px solid #e9ecef;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .btn-scan {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 24px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            width: 100%;
-            margin-top: 1rem;
-        }
-
-        .btn-scan:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        .btn-scan:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .risk-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-weight: bold;
-            color: white;
-        }
-
-        .risk-low { background: #28a745; }
-        .risk-medium { background: #ffc107; color: black; }
-        .risk-high { background: #dc3545; }
-
-        .analysis-text {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 8px;
-            white-space: pre-wrap;
-            font-family: 'Quicksand', sans-serif;
-            line-height: 1.5;
-            max-height: 400px;
-            overflow-y: auto;
-            border: 1px solid #ddd;
-            margin: 1rem 0;
-        }
-
-        .result-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin: 1rem 0;
-        }
-
-        .result-item {
-            background: white;
-            padding: 1rem;
-            border-radius: 10px;
-            border-left: 4px solid #667eea;
-            text-align: center;
-        }
-
-        .scan-upload-area {
-            border: 3px dashed #667eea;
-            border-radius: 15px;
-            padding: 3rem;
-            text-align: center;
-            background: #f8f9ff;
-            margin: 2rem 0;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .scan-upload-area:hover {
-            background: #eef2ff;
-            border-color: #5a67d8;
-        }
-
-        .scan-upload-area i {
-            font-size: 4rem;
-            color: #667eea;
-            margin-bottom: 1rem;
-        }
-
-        .scan-schedule {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            margin: 2rem 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .schedule-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1rem;
-            border-bottom: 1px solid #eee;
-        }
-
-        .report-actions {
-            text-align: center;
-            margin: 2rem 0;
-        }
-
-        .report-btn {
-            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
-            color: white;
-            border: none;
-            border-radius: 25px;
-            padding: 15px 30px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .report-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 111, 145, 0.3);
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 600;
-            color: #555;
-        }
-
-        .form-input, select {
-            width: 100%;
-            padding: 12px 16px;
-            border: 2px solid #E6E6E6;
-            border-radius: 10px;
-            font-family: 'Quicksand', sans-serif;
-            font-size: 1rem;
-        }
-
-        .form-input:focus, select:focus {
-            outline: none;
-            border-color: #FF6F91;
-        }
-
-        .submit-btn {
-            background: linear-gradient(135deg, #FF6F91, #FF8EAB);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 12px 24px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(255, 111, 145, 0.3);
-        }
-
-        .floating-element {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            z-index: 0;
-        }
-
-        .floating-1 {
-            width: 100px;
-            height: 100px;
-            top: 10%;
-            left: 5%;
-            background: rgba(255, 111, 145, 0.2);
-        }
-
-        .floating-2 {
-            width: 150px;
-            height: 150px;
-            bottom: 10%;
-            right: 5%;
-            background: rgba(102, 126, 234, 0.2);
-        }
-
-        .floating-3 {
-            width: 80px;
-            height: 80px;
-            top: 50%;
-            right: 10%;
-            background: rgba(255, 193, 7, 0.2);
-        }
-
-        .loading-spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #ffffff;
-            border-radius: 50%;
-            border-top-color: transparent;
-            animation: spin 1s ease-in-out infinite;
-            margin-right: 10px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        .file-input-wrapper {
-            position: relative;
-            overflow: hidden;
-            display: inline-block;
-            width: 100%;
-        }
-
-        .file-input-wrapper input[type=file] {
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .file-input-label {
-            display: block;
-            padding: 12px 16px;
-            border: 2px dashed #667eea;
-            border-radius: 10px;
-            text-align: center;
-            background: #f8f9ff;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .file-input-label:hover {
-            background: #eef2ff;
-            border-color: #5a67d8;
-        }
-
-        .ai-results-section {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            margin: 2rem 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            border-left: 4px solid #007bff;
-            display: none;
-        }
-
-        .recommendations-list {
-            list-style: none;
-            padding: 0;
-            background: #f8f9fa;
-            padding: 1.5rem;
-            border-radius: 10px;
-        }
-
-        .recommendations-list li {
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #eee;
-            display: flex;
-            align-items: center;
-        }
-
-        .recommendations-list li:last-child {
-            border-bottom: none;
-        }
-
-        .recommendations-list i {
-            color: #28a745;
-            margin-right: 10px;
-        }
-
+        .bg-animated-mesh {
+            background: linear-gradient(135deg, #FFE4EC, #E6F7FF, #FDF6E3, #F3E8FF);
+            background-size: 400% 400%;
+            animation: gradientFlow 15s ease infinite;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+        }
+        .tab-content { display: none; opacity: 0; transform: translateY(15px); transition: all 0.4s ease; }
+        .tab-content.active { display: block; opacity: 1; transform: translateY(0); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
         .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            border-radius: 10px;
-            color: white;
-            font-weight: 600;
-            z-index: 1000;
-            opacity: 0;
-            transform: translateX(100%);
-            transition: all 0.3s ease;
-            max-width: 400px;
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-
-        .notification.show {
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .notification.success {
-            background: linear-gradient(135deg, #4CAF50, #45a049);
-        }
-
-        .notification.error {
-            background: linear-gradient(135deg, #f44336, #da190b);
-        }
-
-        .notification.info {
-            background: linear-gradient(135deg, #2196F3, #1976D2);
-        }
-
-        .file-info {
-            margin-top: 0.5rem;
-            font-weight: 600;
-            color: #667eea;
-            padding: 8px 12px;
-            background: #f8f9ff;
-            border-radius: 8px;
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 1rem;
-            }
-            
-            .dashboard {
-                padding: 1.5rem;
-            }
-            
-            h1 {
-                font-size: 2.2rem;
-            }
-            
-            .nav-tabs {
-                flex-direction: column;
-                align-items: center;
-            }
-            
-            .tab-btn {
-                width: 100%;
-                justify-content: center;
-            }
-            
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            
-            .result-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .scan-upload-area {
-                padding: 1.5rem;
-            }
-        }
+        .notification.show { transform: translateX(0); }
+        
+        .bot { border-radius: 20px 20px 20px 4px; }
+        .user { border-radius: 20px 20px 4px 20px; }
     </style>
 </head>
-<body>
-    <!-- Floating decorative elements -->
-    <div class="floating-element floating-1"></div>
-    <div class="floating-element floating-2"></div>
-    <div class="floating-element floating-3"></div>
+<body class="bg-animated-mesh min-h-screen font-sans text-gray-800 antialiased overflow-x-hidden p-4 md:p-8 relative">
+    
+    <!-- Floating Decorative Blobs -->
+    <div class="fixed w-32 h-32 md:w-64 md:h-64 rounded-full bg-brand-300/20 blur-3xl animate-float top-10 left-10 -z-10 pointer-events-none"></div>
+    <div class="fixed w-48 h-48 md:w-80 md:h-80 rounded-full bg-blue-400/20 blur-3xl animate-float-delayed bottom-20 right-10 -z-10 pointer-events-none"></div>
+    <div class="fixed w-32 h-32 rounded-full bg-amber-400/20 blur-3xl animate-float top-1/2 right-1/4 -z-10 pointer-events-none"></div>
 
     <!-- Notification System -->
-    <div id="notification" class="notification"></div>
+    <div id="notification" class="notification fixed top-6 right-6 px-6 py-4 rounded-xl text-white font-semibold z-50 shadow-xl max-w-sm flex items-center gap-3"></div>
 
-    <div class="dashboard">
-        <h1>MommyCare <span class="ai-badge">AI Assistant</span></h1>
+    <div class="glass-panel w-full max-w-6xl mx-auto rounded-[2rem] p-6 md:p-10 relative z-10 transition-all duration-500 hover:shadow-[0_15px_50px_rgba(0,0,0,0.12)]">
         
-        <div class="nav-tabs">
-            <button class="tab-btn active" data-tab="dashboard"><i class="fas fa-home"></i> Dashboard</button>
-            <button class="tab-btn" data-tab="baby-growth"><i class="fas fa-baby"></i> Baby Growth</button>
-            <button class="tab-btn" data-tab="diet-planner"><i class="fas fa-apple-alt"></i> Diet Planner</button>
-            <button class="tab-btn" data-tab="exercises"><i class="fas fa-running"></i> Exercises</button>
-            <button class="tab-btn" data-tab="scan-reports"><i class="fas fa-camera"></i> AI Scan Analyzer</button>
+        <!-- Header -->
+        <h1 class="font-cursive text-5xl md:text-6xl text-center text-brand-400 drop-shadow-sm mb-6 pb-2">
+            MommyCare
+            <span class="inline-flex items-center align-middle bg-gradient-to-r from-secondary to-purple-500 text-white text-sm font-sans font-semibold px-4 py-1.5 rounded-full shadow-lg ml-2 animate-pulse">
+                <i class="fas fa-sparkles mr-2 text-xs"></i> AI Assistant
+            </span>
+        </h1>
+        
+        <!-- Navigation Tabs -->
+        <div class="flex flex-wrap justify-center gap-3 mb-10">
+            <button class="tab-btn active px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="dashboard">
+                <i class="fas fa-home"></i> Dashboard
+            </button>
+            <button class="tab-btn px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="baby-growth">
+                <i class="fas fa-baby"></i> Baby Growth
+            </button>
+            <button class="tab-btn px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="diet-planner">
+                <i class="fas fa-apple-alt"></i> Diet Planner
+            </button>
+            <button class="tab-btn px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="exercises">
+                <i class="fas fa-running"></i> Exercises
+            </button>
+            <button class="tab-btn px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="scan-reports">
+                <i class="fas fa-camera"></i> Scan Analyzer
+            </button>
+            <button class="tab-btn px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="ai-chatbot">
+                <i class="fas fa-comments"></i> Safety Chat
+            </button>
+            <button class="tab-btn px-6 py-3 bg-white border border-brand-200 text-brand-500 font-semibold rounded-full hover:bg-brand-50 hover:shadow-md transition-all duration-300 [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-lg [&.active]:shadow-brand-300/50 flex items-center gap-2" data-tab="baby-monitor">
+                <i class="fas fa-microphone"></i> Baby Monitor
+            </button>
         </div>
-        
+
         <!-- Dashboard Tab -->
-        <div id="dashboard" class="tab-content active">
-            <div class="dashboard-overview">
-                <h2>Welcome to Your Pregnancy Journey! 👶</h2>
-                <p>Track your pregnancy progress and get personalized recommendations</p>
+        <div id="dashboard" class="tab-content active px-2">
+            <div class="bg-gradient-to-r from-brand-400 to-brand-300 text-white rounded-3xl p-8 mb-8 text-center shadow-lg transform transition hover:scale-[1.01]">
+                <h2 class="text-3xl font-bold mb-2">Welcome to AI-Mommy care assistant 👶</h2>
+                <p class="text-white/90 text-lg">Track your pregnancy progress and get personalized recommendations magically</p>
             </div>
 
-            <div class="form-group">
-                <label class="form-label">Enter Your Conception Date:</label>
-                <input type="date" id="conceptionDate" class="form-input">
-                <button id="calculateBtn" class="submit-btn" style="margin-top: 1rem;">Calculate Progress</button>
+            <div class="bg-white/60 p-6 rounded-2xl border border-gray-100 shadow-sm mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Enter Your Conception Date:</label>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <input type="date" id="conceptionDate" class="flex-1 w-full p-4 rounded-xl border border-gray-200 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition-all text-gray-700 bg-white shadow-sm">
+                    <button id="calculateBtn" class="bg-gradient-to-r from-brand-400 to-brand-300 text-white px-8 py-4 rounded-xl font-bold shadow-md hover:shadow-xl hover:-translate-y-1 transition-all whitespace-nowrap">
+                        Calculate Progress
+                    </button>
+                </div>
             </div>
 
-            <div id="pregnancyResults" style="display: none;">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <i class="fas fa-calendar-alt" style="font-size: 2rem; color: #FF6F91;"></i>
-                        <div class="stat-value" id="weeksPregnant">0</div>
-                        <p>Weeks Pregnant</p>
+            <div id="pregnancyResults" style="display: none;" class="mt-8 animate-fade-in-up">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                        <div class="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-brand-100 transition-colors">
+                            <i class="fas fa-calendar-alt text-3xl text-brand-400"></i>
+                        </div>
+                        <div class="text-4xl font-bold text-gray-800 mb-1" id="weeksPregnant">0</div>
+                        <p class="text-gray-500 font-medium" id="weeksLabel">Weeks Pregnant</p>
                     </div>
-                    <div class="stat-card">
-                        <i class="fas fa-baby" style="font-size: 2rem; color: #FF6F91;"></i>
-                        <div class="stat-value" id="trimester">First</div>
-                        <p>Trimester</p>
+                    <div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-blue-100 transition-colors">
+                            <i class="fas fa-baby text-3xl text-blue-500"></i>
+                        </div>
+                        <div class="text-4xl font-bold text-gray-800 mb-1" id="trimester">First</div>
+                        <p class="text-gray-500 font-medium">Trimester</p>
                     </div>
-                    <div class="stat-card">
-                        <i class="fas fa-birthday-cake" style="font-size: 2rem; color: #FF6F91;"></i>
-                        <div class="stat-value" id="dueDate">-</div>
-                        <p>Due Date</p>
+                    <div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                        <div class="w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-purple-100 transition-colors">
+                            <i class="fas fa-birthday-cake text-3xl text-purple-500"></i>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-800 mb-1 mt-2 tracking-tight" id="dueDate">-</div>
+                        <p class="text-gray-500 font-medium mt-2">Due Date</p>
                     </div>
-                    <div class="stat-card">
-                        <i class="fas fa-clock" style="font-size: 2rem; color: #FF6F91;"></i>
-                        <div class="stat-value" id="daysRemaining">280</div>
-                        <p>Days Remaining</p>
+                    <div class="bg-white rounded-2xl p-6 text-center border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
+                        <div class="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-amber-100 transition-colors">
+                            <i class="fas fa-clock text-3xl text-amber-500"></i>
+                        </div>
+                        <div class="text-4xl font-bold text-gray-800 mb-1" id="daysRemaining">280</div>
+                        <p class="text-gray-500 font-medium" id="daysLabel">Days Remaining</p>
                     </div>
                 </div>
 
-                <div class="progress-container">
-                    <h3>Pregnancy Progress</h3>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                <div class="bg-white rounded-2xl p-8 border border-gray-100 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Pregnancy Progress</h3>
+                    <div class="w-full h-5 bg-gray-100 rounded-full overflow-hidden mb-3 p-0.5">
+                        <div class="h-full bg-gradient-to-r from-brand-300 to-brand-500 rounded-full transition-all duration-1000 ease-out shadow-[0_0_10px_rgba(244,63,94,0.5)]" id="progressFill" style="width: 0%"></div>
                     </div>
-                    <div style="display: flex; justify-content: space-between;">
+                    <div class="flex justify-between text-sm font-semibold text-gray-500">
                         <span>Start</span>
-                        <span id="progressPercentage">0%</span>
+                        <span id="progressPercentage" class="text-brand-500 bg-brand-50 px-3 py-1 rounded-full">0%</span>
                         <span>Due Date</span>
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <!-- Baby Growth Tab -->
-        <div id="baby-growth" class="tab-content">
-            <h2>Baby Growth Tracker 👶</h2>
-            <p>See how your baby is growing week by week</p>
-            
-            <div class="week-selector">
-                <button class="week-btn active" data-week="8">Week 8</button>
-                <button class="week-btn" data-week="12">Week 12</button>
-                <button class="week-btn" data-week="16">Week 16</button>
-                <button class="week-btn" data-week="20">Week 20</button>
-                <button class="week-btn" data-week="24">Week 24</button>
-                <button class="week-btn" data-week="28">Week 28</button>
-                <button class="week-btn" data-week="32">Week 32</button>
-                <button class="week-btn" data-week="36">Week 36</button>
-                <button class="week-btn" data-week="40">Week 40</button>
+        <div id="baby-growth" class="tab-content px-2">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Baby Growth Tracker 👶</h2>
+                <p class="text-gray-500">See how your baby is growing week by week</p>
             </div>
             
-            <div class="baby-growth-container">
-                <div class="fruit-comparison">
-                    <img id="fruitImage" src="/static/fruit/strawberry.jpg" alt="Baby size fruit" class="fruit-image">
+            <div class="flex flex-wrap justify-center gap-3 mb-10 p-2 bg-gray-50/50 rounded-2xl">
+                <button class="week-btn active px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="8">Week 8</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="12">Week 12</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="16">Week 16</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="20">Week 20</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="24">Week 24</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="28">Week 28</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="32">Week 32</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="36">Week 36</button>
+                <button class="week-btn px-5 py-2.5 bg-white border border-brand-200 text-brand-500 font-semibold rounded-xl hover:bg-brand-50 transition-all [&.active]:bg-brand-400 [&.active]:text-white [&.active]:shadow-md" data-week="40">Week 40</button>
+            </div>
+            
+            <div class="bg-white rounded-[2rem] p-10 text-center shadow-lg border border-gray-100 max-w-2xl mx-auto relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-40 h-40 bg-brand-100 rounded-full blur-3xl -z-10 group-hover:bg-brand-200 transition-colors"></div>
+                <div class="w-64 h-64 mx-auto bg-gradient-to-br from-brand-100 to-pink-50 rounded-full flex items-center justify-center relative shadow-inner mb-8 overflow-hidden border-8 border-white p-4">
+                    <img id="fruitImage" src="/static/fruit/strawberry.jpg" alt="Baby size fruit" class="w-full h-full object-cover rounded-full shadow-md object-center transition duration-500 group-hover:scale-110 group-hover:rotate-3">
                 </div>
-                <h3 id="fruitName">Size of a Strawberry</h3>
-                <div class="baby-message" id="babyMessage">
-                    I'm growing so fast! My tiny fingers and toes are forming. 💖
+                <h3 id="fruitName" class="text-3xl font-bold text-gray-800 mb-4 drop-shadow-sm">Size of a Strawberry</h3>
+                <div class="bg-brand-50 text-brand-600 rounded-xl p-5 italic text-lg font-medium shadow-sm" id="babyMessage">
+                    "I'm growing so fast! My tiny fingers and toes are forming." 💖
                 </div>
             </div>
         </div>
         
         <!-- Diet Planner Tab -->
-        <div id="diet-planner" class="tab-content">
-            <h2>Nutrition & Diet Planner 🍎</h2>
-            <p>Get personalized diet recommendations for your trimester</p>
+        <div id="diet-planner" class="tab-content px-2">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Nutrition & Diet Planner 🍎</h2>
+                <p class="text-gray-500">Get personalized delicious diet recommendations for your trimester</p>
+            </div>
             
-            <div class="form-group">
-                <label class="form-label">Select Your Trimester:</label>
-                <select id="trimesterSelect" class="form-input">
-                    <option value="First Trimester">First Trimester</option>
-                    <option value="Second Trimester">Second Trimester</option>
-                    <option value="Third Trimester">Third Trimester</option>
-                </select>
-                <button id="loadDietBtn" class="submit-btn" style="margin-top: 1rem;">Load Diet Plan</button>
+            <div class="bg-white/60 p-6 rounded-2xl border border-gray-100 shadow-sm mb-8 flex flex-col sm:flex-row gap-4">
+                <div class="flex-1 w-full">
+                    <label class="block text-gray-700 font-semibold mb-2">Select Your Trimester:</label>
+                    <select id="trimesterSelect" class="w-full p-4 rounded-xl border border-gray-200 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition-all text-gray-700 bg-white/80 cursor-pointer appearance-none shadow-sm font-semibold">
+                        <option value="First Trimester">First Trimester</option>
+                        <option value="Second Trimester">Second Trimester</option>
+                        <option value="Third Trimester">Third Trimester</option>
+                        <option value="Fourth Trimester">Fourth Trimester (Postpartum)</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="loadDietBtn" class="w-full sm:w-auto bg-gradient-to-r from-emerald-400 to-teal-500 text-white px-8 py-4 rounded-xl font-bold shadow-md hover:shadow-xl hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-sync-alt"></i> Load Diet Plan
+                    </button>
+                </div>
             </div>
             
             <div id="dietContent">
-                <!-- Diet content will be loaded here -->
+                <!-- Diet content mapped by JS -->
             </div>
         </div>
-        
+
         <!-- Exercises Tab -->
-        <div id="exercises" class="tab-content">
-            <h2>Pregnancy Exercises 🤸‍♀</h2>
-            <p>Safe and effective exercises for each trimester</p>
+        <div id="exercises" class="tab-content px-2">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Pregnancy Exercises 🤸‍♀️</h2>
+                <p class="text-gray-500">Stay active with safe and effective exercises for each trimester</p>
+            </div>
             
-            <div class="form-group">
-                <label class="form-label">Select Your Trimester:</label>
-                <select id="exerciseTrimesterSelect" class="form-input">
-                    <option value="First Trimester">First Trimester</option>
-                    <option value="Second Trimester">Second Trimester</option>
-                    <option value="Third Trimester">Third Trimester</option>
-                </select>
-                <button id="loadExercisesBtn" class="submit-btn" style="margin-top: 1rem;">Load Exercises</button>
+            <div class="bg-white/60 p-6 rounded-2xl border border-gray-100 shadow-sm mb-8 flex flex-col sm:flex-row gap-4">
+                <div class="flex-1 w-full">
+                    <label class="block text-gray-700 font-semibold mb-2">Select Your Trimester:</label>
+                    <select id="exerciseTrimesterSelect" class="w-full p-4 rounded-xl border border-gray-200 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition-all text-gray-700 bg-white/80 cursor-pointer appearance-none shadow-sm font-semibold">
+                        <option value="First Trimester">First Trimester</option>
+                        <option value="Second Trimester">Second Trimester</option>
+                        <option value="Third Trimester">Third Trimester</option>
+                        <option value="Fourth Trimester">Fourth Trimester (Postpartum)</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button id="loadExercisesBtn" class="w-full sm:w-auto bg-gradient-to-r from-violet-400 to-purple-500 text-white px-8 py-4 rounded-xl font-bold shadow-md hover:shadow-xl hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
+                        <i class="fas fa-play-circle"></i> Load Exercises
+                    </button>
+                </div>
             </div>
             
             <div id="exerciseContent">
-                <!-- Exercise content will be loaded here -->
+                <!-- Exercise content loaded here -->
             </div>
         </div>
-        
+
         <!-- AI Scan Analyzer Tab -->
-        <div id="scan-reports" class="tab-content">
-            <h2>AI Pregnancy Scan Analyzer 📷</h2>
-            <p>Upload your ultrasound scans for instant AI analysis and insights</p>
+        <div id="scan-reports" class="tab-content px-2">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">AI Pregnancy Scan Analyzer 📷</h2>
+                <p class="text-gray-500">Upload your ultrasound scans for instant expert AI analysis</p>
+            </div>
             
-            <!-- AI Scan Analyzer Section -->
-            <div class="scan-section">
-                <h3><i class="fas fa-robot"></i> AI-Powered Scan Analysis</h3>
-                <p>Get comprehensive AI analysis of your pregnancy scans with risk assessment and clinical recommendations</p>
+            <div class="bg-white border border-gray-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] rounded-[2rem] p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-secondary text-white flex items-center justify-center shrink-0">
+                        <i class="fas fa-robot text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800">New AI Analysis Request</h3>
+                        <p class="text-sm text-gray-500">Secure & confidental processing</p>
+                    </div>
+                </div>
                 
                 <form id="aiScanForm" enctype="multipart/form-data">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label">Scan Type:</label>
-                            <select name="scan_type" id="scanType" class="form-input" required>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Scan Type:</label>
+                            <select name="scan_type" id="scanType" class="w-full p-4 rounded-xl border border-gray-200 focus:border-secondary focus:ring-4 focus:ring-indigo-100 outline-none transition-all text-gray-700 font-medium" required>
                                 <option value="USG Scan">Ultrasound (USG)</option>
                                 <option value="NT Scan">NT Scan</option>
                                 <option value="Anatomy Scan">Anatomy Scan</option>
@@ -860,114 +305,197 @@
                                 <option value="Doppler Scan">Doppler Study</option>
                             </select>
                         </div>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Gestational Weeks:</label>
-                            <input type="number" name="gestational_age" id="gestationalWeeks" class="form-input" 
-                                   min="6" max="42" value="12" required>
+                        <div>
+                            <label class="block text-gray-700 font-semibold mb-2">Gestational Weeks:</label>
+                            <input type="number" name="gestational_age" id="gestationalWeeks" class="w-full p-4 rounded-xl border border-gray-200 focus:border-secondary focus:ring-4 focus:ring-indigo-100 outline-none transition-all text-gray-700 font-semibold" min="6" max="42" value="12" required>
                         </div>
                     </div>
                     
-                    <div class="form-group">
-                        <label class="form-label">Upload Scan Image:</label>
-                        <div class="file-input-wrapper">
-                            <div class="file-input-label">
-                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #667eea; margin-bottom: 1rem;"></i>
-                                <div>Click to upload scan image</div>
-                                <small>Supported formats: JPG, PNG, JPEG (Max 16MB)</small>
+                    <div class="mb-8">
+                        <label class="block text-gray-700 font-semibold mb-2">Upload Scan Image:</label>
+                        <div class="relative overflow-hidden block w-full rounded-2xl border-3 border-dashed border-secondary/40 bg-indigo-50/50 hover:bg-indigo-50 transition-colors cursor-pointer group">
+                            <input type="file" name="file" id="scanFile" accept="image/*" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                            <div class="p-12 text-center">
+                                <i class="fas fa-cloud-upload-alt text-6xl text-secondary mb-4 group-hover:-translate-y-2 transition-transform duration-300"></i>
+                                <div class="text-xl font-bold text-gray-700 mb-1">Click or drag image to upload</div>
+                                <p class="text-sm text-gray-500 font-medium">Supported formats: JPG, PNG, JPEG (Max 16MB)</p>
                             </div>
-                            <input type="file" name="file" id="scanFile" accept="image/*" required>
                         </div>
-                        <div id="fileName" class="file-info"></div>
+                        <div id="fileName" class="hidden mt-4 bg-indigo-100 text-indigo-700 px-4 py-3 rounded-lg font-semibold flex items-center gap-2 border border-indigo-200"><i class="fas fa-check-circle"></i> <span></span></div>
                     </div>
                     
-                    <button type="submit" class="btn-scan" id="analyzeBtn">
-                        <i class="fas fa-robot"></i> Analyze Scan with AI
+                    <button type="submit" class="w-full bg-gradient-to-r from-secondary to-purple-600 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed" id="analyzeBtn">
+                        <i class="fas fa-robot text-xl"></i> Analyze Scan with AI
                     </button>
                 </form>
                 
-                <!-- AI Results Section -->
-                <div id="aiResults" class="ai-results-section">
-                    <h4 style="color: #007bff; margin-bottom: 1.5rem;">
+                <!-- Results View -->
+                <div id="aiResults" class="hidden mt-10 p-8 bg-gradient-to-b from-blue-50 to-white rounded-2xl border border-blue-100 shadow-inner">
+                    <h4 class="text-2xl font-bold text-blue-700 mb-6 flex items-center gap-3">
                         <i class="fas fa-brain"></i> AI Analysis Results
                     </h4>
                     
-                    <div class="result-grid">
-                        <div class="result-item">
-                            <strong>Risk Level:</strong> 
-                            <span id="riskLevel" class="risk-badge risk-low" style="margin-left: 10px;">Low</span>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                        <div class="bg-white p-5 rounded-xl border-l-4 border-emerald-500 shadow-sm flex justify-between items-center">
+                            <strong class="text-gray-700">Risk Level:</strong> 
+                            <span id="riskLevel" class="px-4 py-1.5 rounded-full text-white font-bold tracking-wide text-sm bg-emerald-500">Low</span>
                         </div>
-                        <div class="result-item">
-                            <strong>Confidence Score:</strong> 
-                            <span id="confidenceScore" style="font-weight: 600; margin-left: 10px;">85%</span>
-                        </div>
-                    </div>
-                    
-                    <div class="analysis-section" style="margin-top: 2rem;">
-                        <h5 style="color: #555; margin-bottom: 1rem;">
-                            <i class="fas fa-clipboard-list"></i> Detailed Analysis:
-                        </h5>
-                        <div id="aiAnalysis" class="analysis-text">
-                            AI analysis results will appear here...
+                        <div class="bg-white p-5 rounded-xl border-l-4 border-blue-500 shadow-sm flex justify-between items-center">
+                            <strong class="text-gray-700">Confidence Score:</strong> 
+                            <span id="confidenceScore" class="text-lg font-bold text-blue-700">85%</span>
                         </div>
                     </div>
                     
-                    <div class="recommendations-section" style="margin-top: 2rem;">
-                        <h5 style="color: #555; margin-bottom: 1rem;">
-                            <i class="fas fa-lightbulb"></i> Clinical Recommendations:
-                        </h5>
-                        <ul id="recommendationsList" class="recommendations-list">
-                            <li><i class="fas fa-check-circle"></i> Follow up with your healthcare provider</li>
-                            <li><i class="fas fa-check-circle"></i> Maintain regular prenatal checkups</li>
-                            <li><i class="fas fa-check-circle"></i> Discuss any concerns with your obstetrician</li>
+                    <div class="mb-8">
+                        <h5 class="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-clipboard-list text-brand-400"></i> Detailed Analysis:</h5>
+                        <div id="aiAnalysis" class="bg-white p-6 rounded-xl border border-gray-200 text-gray-600 leading-relaxed whitespace-pre-wrap shadow-sm h-auto max-h-96 overflow-y-auto font-medium"></div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h5 class="text-lg font-bold text-gray-700 mb-3 flex items-center gap-2"><i class="fas fa-user-md text-amber-500"></i> Clinical Recommendations:</h5>
+                        <ul id="recommendationsList" class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col gap-3 font-medium text-gray-700">
                         </ul>
                     </div>
                     
-                    <div class="report-actions">
-                        <button class="report-btn" id="downloadReportBtn">
-                            <i class="fas fa-download"></i> Download AI Analysis Report
+                    <div class="text-center pt-4">
+                        <button class="bg-brand-500 hover:bg-brand-600 text-white px-8 py-3 rounded-full font-bold shadow-md hover:shadow-lg transition-all inline-flex items-center gap-2" id="downloadReportBtn">
+                            <i class="fas fa-download"></i> Download Official AI Report
                         </button>
                     </div>
                 </div>
             </div>
-
-            <!-- Scan Schedule -->
-            <div class="scan-schedule">
-                <h3><i class="fas fa-calendar-check"></i> Recommended Scan Schedule</h3>
-                <div id="scanSchedule">
-                    <div class="schedule-item">
-                        <span><strong>6-8 Weeks:</strong> Dating Scan</span>
-                        <span>Confirm pregnancy and due date</span>
+            
+            <div class="mt-8 bg-white border border-gray-100 shadow-sm rounded-[2rem] p-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3"><i class="fas fa-calendar-check text-brand-400"></i> Standard Scan Schedule</h3>
+                <div class="flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-gray-50 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+                        <span class="font-bold text-lg"><span class="text-brand-500 w-24 inline-block">6-8 Weeks</span> Dating Scan</span>
+                        <span class="text-gray-500 font-medium">Confirm pregnancy and due date</span>
                     </div>
-                    <div class="schedule-item">
-                        <span><strong>11-14 Weeks:</strong> NT Scan</span>
-                        <span>Nuchal translucency screening</span>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-gray-50 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+                        <span class="font-bold text-lg"><span class="text-brand-500 w-24 inline-block">11-14 Wks</span> NT Scan</span>
+                        <span class="text-gray-500 font-medium">Nuchal translucency screening</span>
                     </div>
-                    <div class="schedule-item">
-                        <span><strong>18-22 Weeks:</strong> Anomaly Scan</span>
-                        <span>Detailed baby anatomy check</span>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-gray-50 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+                        <span class="font-bold text-lg"><span class="text-brand-500 w-24 inline-block">18-22 Wks</span> Anomaly Scan</span>
+                        <span class="text-gray-500 font-medium">Detailed baby anatomy check</span>
                     </div>
-                    <div class="schedule-item">
-                        <span><strong>28-32 Weeks:</strong> Growth Scan</span>
-                        <span>Monitor baby's growth and position</span>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-gray-50 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+                        <span class="font-bold text-lg"><span class="text-brand-500 w-24 inline-block">28-32 Wks</span> Growth Scan</span>
+                        <span class="text-gray-500 font-medium">Monitor baby's growth and position</span>
                     </div>
-                    <div class="schedule-item">
-                        <span><strong>36-40 Weeks:</strong> Position Scan</span>
-                        <span>Check baby's position for delivery</span>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center p-4 bg-gray-50 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition">
+                        <span class="font-bold text-lg"><span class="text-brand-500 w-24 inline-block">36-40 Wks</span> Position Scan</span>
+                        <span class="text-gray-500 font-medium">Check baby's position for delivery</span>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script>
+        <!-- AI Chatbot Tab -->
+        <div id="ai-chatbot" class="tab-content px-2 h-full">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Mommy Safety Guide <i class="fas fa-heart text-brand-400"></i></h2>
+                <p class="text-gray-500">Ask our AI assistant about food safety, symptoms, or general pregnancy advice.</p>
+            </div>
+            
+            <div class="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-xl flex flex-col h-[600px] max-w-4xl mx-auto">
+                <div class="bg-gradient-to-r from-brand-400 to-rose-400 text-white p-5 flex items-center gap-4 shadow-sm">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                        <i class="fas fa-user-nurse text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl drop-shadow-sm">MommyCare Assistant</h3>
+                        <p class="text-sm text-white/80 font-medium"><i class="fas fa-circle text-[10px] text-green-300 animate-pulse"></i> Online & Ready to help</p>
+                    </div>
+                </div>
+                
+                <div class="flex-grow p-6 overflow-y-auto flex flex-col gap-4 bg-gray-50/50" id="chatMessages">
+                    <div class="bot bg-white border border-gray-100 shadow-sm text-gray-700 self-start p-4 max-w-[85%] leading-relaxed font-medium">
+                        Hi Mommy! 👋 I'm your AI pregnancy assistant. How can I help you today? You can ask me things like "Is it safe to eat sushi?" or "What helps with morning sickness?".
+                    </div>
+                    <div class="typing-indicator hidden bot bg-gray-100 text-gray-500 self-start p-4 italic" id="chatbotTyping">
+                        <i class="fas fa-circle-notch fa-spin mr-2"></i> MommyCare is typing...
+                    </div>
+                </div>
+                
+                <div class="p-4 bg-white border-t border-gray-100 flex gap-3 pb-6">
+                    <input type="text" id="chatInput" class="flex-grow p-4 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 transition-all font-medium placeholder-gray-400 group" placeholder="Type your question here...">
+                    <button id="chatSendBtn" class="w-14 h-14 bg-gradient-to-br from-brand-400 to-rose-500 text-white rounded-full flex items-center justify-center shadow-md hover:shadow-xl hover:-translate-y-1 hover:scale-105 transition-all text-xl shrink-0">
+                        <i class="fas fa-paper-plane mr-1 mt-1"></i>
+                    </button>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-400 mt-4 mx-auto max-w-2xl font-semibold"><i class="fas fa-info-circle mr-1"></i> This AI provides general educational guidance based on verified data, not official medical diagnoses. Always consult your healthcare provider.</p>
+        </div>
+
+        <!-- Baby Monitor & Logs Tab -->
+        <div id="baby-monitor" class="tab-content px-2">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Baby Monitor & Activity Logs <i class="fas fa-microphone-alt text-brand-400"></i></h2>
+                <p class="text-gray-500">Log activities hands-free or use AI to analyze your baby's cries</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-md hover:shadow-xl transition-all cursor-pointer group text-center" onclick="toggleVoiceAssistant()">
+                    <div class="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-indigo-100 transition-colors">
+                        <i id="voiceAssistIcon" class="fas fa-microphone text-4xl text-secondary"></i>
+                    </div>
+                    <h3 id="voiceAssistStatus" class="text-2xl font-bold text-gray-800 mb-2">Voice Assistant: OFF</h3>
+                    <p class="text-gray-500 font-medium">Click to toggle hands-free tracking.<br><strong class="text-indigo-500">Tip: Say "Log feeding" or "Log sleep"</strong></p>
+                </div>
+                
+                <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-md hover:shadow-xl transition-all cursor-pointer group text-center" onclick="recordCry()">
+                    <div class="w-20 h-20 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-rose-100 transition-colors">
+                        <i id="recordCryIcon" class="fas fa-record-vinyl text-4xl text-brand-400"></i>
+                    </div>
+                    <h3 id="recordCryStatus" class="text-2xl font-bold text-gray-800 mb-2">Record Baby Cry</h3>
+                    <p class="text-gray-500 font-medium">Click to record 5 secs of audio.<br><strong class="text-brand-500">MommyCare AI will analyze the cry type.</strong></p>
+                </div>
+            </div>
+            
+            <div id="cryAnalysisResult" class="hidden bg-gradient-to-br from-indigo-50 to-purple-50 rounded-3xl p-8 border border-indigo-100 shadow-sm mb-10">
+                <h4 class="text-2xl font-bold text-indigo-800 mb-4 flex items-center gap-3"><i class="fas fa-brain"></i> Cry Analysis Result</h4>
+                <div class="flex items-center gap-4 mb-4 text-lg">
+                    <strong class="text-gray-700">Detected Emotion/Need:</strong> 
+                    <span id="cryCategory" class="px-5 py-2 font-bold text-sm text-white bg-indigo-500 rounded-full">Unknown</span>
+                </div>
+                <div id="cryDetails" class="bg-white p-5 rounded-2xl border border-indigo-100 text-gray-600 font-medium shadow-sm"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+                <div class="p-6 md:p-8 bg-gray-50 border-b border-gray-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <h3 class="text-2xl font-bold text-gray-800 flex items-center gap-3"><i class="fas fa-list text-secondary"></i> Recent Activity Logs</h3>
+                    <button class="bg-white border-2 border-secondary text-secondary hover:bg-secondary hover:text-white px-6 py-2.5 rounded-full font-bold shadow-sm hover:shadow-md transition-all whitespace-nowrap" onclick="downloadHealthSnapshot()">
+                        <i class="fas fa-file-pdf mr-2"></i> Download Weekly PDF
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-white border-b-2 border-gray-100 text-gray-500">
+                                <th class="p-5 font-bold uppercase tracking-wider text-sm">Date & Time</th>
+                                <th class="p-5 font-bold uppercase tracking-wider text-sm">Activity Type</th>
+                                <th class="p-5 font-bold uppercase tracking-wider text-sm">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="babyLogsTableBody" class="divide-y divide-gray-100 font-medium">
+                            <tr><td colspan="3" class="p-10 text-center text-gray-400">Loading logs from database...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+<script>
         // Global variable to store current analysis data
         let currentAnalysisData = null;
 
         // Tab switching functionality
         document.querySelectorAll('.tab-btn').forEach(button => {
             button.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(btn => {btn.classList.remove('active'); btn.classList.remove('shadow-lg'); btn.classList.remove('bg-brand-400'); btn.classList.remove('text-white'); });
                 document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
                 
                 button.classList.add('active');
@@ -979,7 +507,16 @@
         function showNotification(message, type = 'success') {
             const notification = document.getElementById('notification');
             notification.textContent = message;
-            notification.className = 'notification ' + type + ' show';
+            
+    let bgClass = 'bg-gray-800';
+    let icon = '<i class="fas fa-info-circle"></i>';
+    if(type === 'welcome') { bgClass = 'bg-gradient-to-r from-brand-400 via-pink-500 to-purple-500'; icon = '<i class="fas fa-heart text-white animate-pulse text-lg"></i>'; }
+    else if(type === 'success') { bgClass = 'bg-gradient-to-r from-emerald-500 to-teal-500'; icon = '<i class="fas fa-check-circle"></i>'; }
+    else if(type === 'error') { bgClass = 'bg-gradient-to-r from-red-500 to-rose-600'; icon = '<i class="fas fa-exclamation-triangle"></i>'; }
+    else if(type === 'info') { bgClass = 'bg-gradient-to-r from-blue-500 to-indigo-600'; }
+    notification.innerHTML = icon + ' <span>' + message + '</span>';
+    notification.className = 'notification fixed top-6 right-6 px-6 py-4 rounded-xl text-white font-bold z-50 shadow-2xl max-w-sm flex items-center gap-3 ' + bgClass + ' show';
+    
             
             setTimeout(() => {
                 notification.classList.remove('show');
@@ -987,15 +524,18 @@
         }
 
         // Dashboard functionality
-        document.getElementById('calculateBtn').addEventListener('click', calculatePregnancy);
+        document.getElementById('calculateBtn').addEventListener('click', () => calculatePregnancy(false));
 
-        function calculatePregnancy() {
+        function calculatePregnancy(silent = false) {
             const conceptionDate = document.getElementById('conceptionDate').value;
             
             if (!conceptionDate) {
                 showNotification('Please select your conception date', 'error');
                 return;
             }
+
+            // Save to localStorage
+            localStorage.setItem('savedConceptionDate', conceptionDate);
 
             fetch('/calculate_trimester', {
                 method: 'POST',
@@ -1007,15 +547,28 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    document.getElementById('weeksPregnant').textContent = data.weeks;
+                    if (data.is_postpartum) {
+                        document.getElementById('weeksPregnant').textContent = data.postpartum_weeks;
+                        document.getElementById('weeksLabel').textContent = "Weeks Postpartum";
+                        document.getElementById('daysRemaining').textContent = data.postpartum_days;
+                        document.getElementById('daysLabel').textContent = "Days Postpartum";
+                    } else {
+                        document.getElementById('weeksPregnant').textContent = data.weeks;
+                        document.getElementById('weeksLabel').textContent = "Weeks Pregnant";
+                        document.getElementById('daysRemaining').textContent = data.days_remaining;
+                        document.getElementById('daysLabel').textContent = "Days Remaining";
+                    }
+                    
                     document.getElementById('trimester').textContent = data.trimester;
                     document.getElementById('dueDate').textContent = data.due_date;
-                    document.getElementById('daysRemaining').textContent = data.days_remaining;
                     document.getElementById('progressFill').style.width = data.progress_percentage + '%';
                     document.getElementById('progressPercentage').textContent = Math.round(data.progress_percentage) + '%';
                     
                     document.getElementById('pregnancyResults').style.display = 'block';
-                    showNotification('Pregnancy progress calculated successfully!');
+                    if (!silent) { showNotification('Pregnancy progress calculated successfully!'); }
+                    
+                    // Sync data across all tabs
+                    syncPregnancyData(data.weeks, data.trimester, silent);
                 } else {
                     showNotification('Error calculating pregnancy: ' + data.error, 'error');
                 }
@@ -1024,6 +577,41 @@
                 showNotification('Error calculating pregnancy', 'error');
                 console.error('Error:', error);
             });
+        }
+
+        function syncPregnancyData(weeks, trimester, silent = false) {
+            // Sync Baby Growth
+            const availableWeeks = [8, 12, 16, 20, 24, 28, 32, 36, 40];
+            let closestWeek = availableWeeks[0];
+            let minDiff = Math.abs(weeks - availableWeeks[0]);
+            for (let i = 1; i < availableWeeks.length; i++) {
+                let diff = Math.abs(weeks - availableWeeks[i]);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closestWeek = availableWeeks[i];
+                }
+            }
+            
+            const weekBtn = document.querySelector(`.week-btn[data-week="${closestWeek}"]`);
+            if (weekBtn) {
+                document.querySelectorAll('.week-btn').forEach(btn => btn.classList.remove('active'));
+                weekBtn.classList.add('active');
+                loadBabyGrowth(closestWeek.toString());
+            }
+
+            // Sync Diet Planner
+            const dietSelect = document.getElementById('trimesterSelect');
+            if (dietSelect) {
+                dietSelect.value = trimester;
+                loadDietPlan(silent);
+            }
+
+            // Sync Exercises
+            const exerciseSelect = document.getElementById('exerciseTrimesterSelect');
+            if (exerciseSelect) {
+                exerciseSelect.value = trimester;
+                loadExercises(silent);
+            }
         }
 
         // Baby Growth functionality
@@ -1061,9 +649,9 @@
         }
 
         // Enhanced Diet Planner functionality
-        document.getElementById('loadDietBtn').addEventListener('click', loadDietPlan);
+        document.getElementById('loadDietBtn').addEventListener('click', () => loadDietPlan(false));
 
-        function loadDietPlan() {
+        function loadDietPlan(silent = false) {
             const trimester = document.getElementById('trimesterSelect').value;
             
             fetch('/diet_planner?trimester=' + encodeURIComponent(trimester))
@@ -1074,91 +662,99 @@
                     let html = '<div class="diet-cards">';
                     
                     // Vegetarian Foods Card
-                    html += '<div class="diet-card">';
-                    html += '<div class="diet-header"><h3><i class="fas fa-carrot"></i> Vegetarian Foods</h3></div>';
-                    html += '<div class="diet-content">';
+                    html += '<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-100 transition-all">';
+                    html += '<div class="bg-gradient-to-r from-emerald-400 to-green-500 text-white p-5 font-bold text-xl"><i class="fas fa-carrot mr-2"></i> Vegetarian Foods</div>';
+                    html += '<div class="p-5 flex flex-col gap-3">';
                     
                     // Add vegetarian foods
                     if (data.foods_to_eat_veg && data.foods_to_eat_veg.length > 0) {
                         data.foods_to_eat_veg.forEach(food => {
-                            html += '<div class="food-item">';
+                            html += '<div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">';
+                            html += '<div style="display: flex; align-items: center; gap: 15px;">';
+                            // Image rendering removed
                             html += '<div>';
-                            html += '<div class="food-name">' + food.name + '</div>';
-                            html += '<div class="food-benefit">' + food.benefit + '</div>';
-                            html += '</div></div>';
+                            html += '<div class="font-bold text-gray-800">' + food.name + '</div>';
+                            html += '<div class="text-sm text-gray-500 font-medium">' + food.benefit + '</div>';
+                            html += '</div></div></div>';
                         });
                     }
                     
                     html += '</div></div>';
                     
                     // Non-Vegetarian Foods Card
-                    html += '<div class="diet-card">';
-                    html += '<div class="diet-header"><h3><i class="fas fa-drumstick-bite"></i> Non-Vegetarian Foods</h3></div>';
-                    html += '<div class="diet-content">';
+                    html += '<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-100 transition-all">';
+                    html += '<div class="bg-gradient-to-r from-rose-400 to-red-500 text-white p-5 font-bold text-xl"><i class="fas fa-drumstick-bite mr-2"></i> Non-Vegetarian Foods</div>';
+                    html += '<div class="p-5 flex flex-col gap-3">';
                     
                     // Add non-vegetarian foods
                     if (data.foods_to_eat_non_veg && data.foods_to_eat_non_veg.length > 0) {
                         data.foods_to_eat_non_veg.forEach(food => {
-                            html += '<div class="food-item">';
+                            html += '<div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">';
+                            html += '<div style="display: flex; align-items: center; gap: 15px;">';
+                            // Image rendering removed
                             html += '<div>';
-                            html += '<div class="food-name">' + food.name + '</div>';
-                            html += '<div class="food-benefit">' + food.benefit + '</div>';
-                            html += '</div></div>';
+                            html += '<div class="font-bold text-gray-800">' + food.name + '</div>';
+                            html += '<div class="text-sm text-gray-500 font-medium">' + food.benefit + '</div>';
+                            html += '</div></div></div>';
                         });
                     }
                     
                     html += '</div></div>';
                     
                     // Dry Fruits Card
-                    html += '<div class="diet-card">';
-                    html += '<div class="diet-header" style="background: linear-gradient(135deg, #FFB74D, #FF9800);">';
+                    html += '<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-100 transition-all">';
+                    html += '<div class="bg-gradient-to-r from-amber-400 to-orange-500 text-white p-5 font-bold text-xl">';
                     html += '<h3><i class="fas fa-seedling"></i> Dry Fruits & Nuts</h3></div>';
-                    html += '<div class="diet-content">';
+                    html += '<div class="p-5 flex flex-col gap-3">';
                     
                     // Add dry fruits
                     if (data.dry_fruits && data.dry_fruits.length > 0) {
                         data.dry_fruits.forEach(food => {
-                            html += '<div class="food-item">';
+                            html += '<div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">';
+                            html += '<div style="display: flex; align-items: center; gap: 15px;">';
+                            // Image rendering removed
                             html += '<div>';
-                            html += '<div class="food-name">' + food.name + '</div>';
-                            html += '<div class="food-benefit">' + food.benefit + '</div>';
-                            html += '</div></div>';
+                            html += '<div class="font-bold text-gray-800">' + food.name + '</div>';
+                            html += '<div class="text-sm text-gray-500 font-medium">' + food.benefit + '</div>';
+                            html += '</div></div></div>';
                         });
                     }
                     
                     html += '</div></div>';
                     
                     // Fresh Fruits Card
-                    html += '<div class="diet-card">';
-                    html += '<div class="diet-header" style="background: linear-gradient(135deg, #4CAF50, #45a049);">';
+                    html += '<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-100 transition-all">';
+                    html += '<div class="bg-gradient-to-r from-green-400 to-emerald-600 text-white p-5 font-bold text-xl">';
                     html += '<h3><i class="fas fa-apple-alt"></i> Fresh Fruits</h3></div>';
-                    html += '<div class="diet-content">';
+                    html += '<div class="p-5 flex flex-col gap-3">';
                     
                     // Add fruits
                     if (data.fruits && data.fruits.length > 0) {
                         data.fruits.forEach(food => {
-                            html += '<div class="food-item">';
+                            html += '<div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">';
+                            html += '<div style="display: flex; align-items: center; gap: 15px;">';
+                            // Image rendering removed
                             html += '<div>';
-                            html += '<div class="food-name">' + food.name + '</div>';
-                            html += '<div class="food-benefit">' + food.benefit + '</div>';
-                            html += '</div></div>';
+                            html += '<div class="font-bold text-gray-800">' + food.name + '</div>';
+                            html += '<div class="text-sm text-gray-500 font-medium">' + food.benefit + '</div>';
+                            html += '</div></div></div>';
                         });
                     }
                     
                     html += '</div></div>';
                     
                     // Foods to Avoid Card
-                    html += '<div class="diet-card">';
-                    html += '<div class="diet-header" style="background: linear-gradient(135deg, #f44336, #d32f2f);">';
+                    html += '<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-gray-100 transition-all">';
+                    html += '<div class="bg-gradient-to-r from-red-500 to-rose-700 text-white p-5 font-bold text-xl">';
                     html += '<h3><i class="fas fa-exclamation-triangle"></i> Foods to Avoid</h3></div>';
-                    html += '<div class="diet-content">';
+                    html += '<div class="p-5 flex flex-col gap-3">';
                     
                     // Add foods to avoid
                     if (data.foods_to_avoid && data.foods_to_avoid.length > 0) {
                         data.foods_to_avoid.forEach(food => {
-                            html += '<div class="food-item">';
+                            html += '<div class="flex justify-between items-center py-2 border-b border-gray-50 last:border-0">';
                             html += '<div>';
-                            html += '<div class="food-name" style="color: #d32f2f;">' + food + '</div>';
+                            html += '<div class="font-bold text-gray-800" style="color: #d32f2f;">' + food + '</div>';
                             html += '</div></div>';
                         });
                     }
@@ -1166,7 +762,7 @@
                     html += '</div></div></div>';
                     
                     dietContent.innerHTML = html;
-                    showNotification('Diet plan loaded successfully!');
+                    if (!silent) { showNotification('Diet plan loaded successfully!'); }
                 })
                 .catch(error => {
                     console.error('Error loading diet plan:', error);
@@ -1175,9 +771,9 @@
         }
 
         // Exercises functionality
-        document.getElementById('loadExercisesBtn').addEventListener('click', loadExercises);
+        document.getElementById('loadExercisesBtn').addEventListener('click', () => loadExercises(false));
 
-        function loadExercises() {
+        function loadExercises(silent = false) {
             const trimester = document.getElementById('exerciseTrimesterSelect').value;
             
             fetch('/get_exercises?trimester=' + encodeURIComponent(trimester))
@@ -1189,13 +785,14 @@
                     
                     if (Array.isArray(data)) {
                         data.forEach(exercise => {
-                            html += '<div class="exercise-card">';
-                            html += '<div class="exercise-header">';
-                            html += '<div class="exercise-icon"><i class="fas fa-running"></i></div>';
-                            html += '<h3>' + exercise.name + '</h3>';
+                            html += '<div class="bg-white p-6 rounded-2xl shadow-sm hover:shadow-lg border border-gray-100 transition-all group">';
+                            // GIF rendering removed
+                            html += '<div class="flex items-center gap-4 mb-4">';
+                            html += '<div class="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors"><i class="fas fa-running text-xl"></i></div>';
+                            html += '<h3 class="text-xl font-bold text-gray-800">' + exercise.name + '</h3>';
                             html += '</div>';
-                            html += '<p><strong>Duration:</strong> ' + exercise.duration + '</p>';
-                            html += '<p><strong>Benefits:</strong> ' + exercise.benefits + '</p>';
+                            html += '<p class="text-gray-600 mb-2 font-medium"><strong class="text-gray-800">⏱ Duration:</strong> ' + exercise.duration + '</p>';
+                            html += '<p class="text-gray-600 font-medium"><strong class="text-gray-800">✨ Benefits:</strong> ' + exercise.benefits + '</p>';
                             html += '</div>';
                         });
                     }
@@ -1203,7 +800,7 @@
                     html += '</div>';
                     
                     exerciseContent.innerHTML = html;
-                    showNotification('Exercises loaded successfully!');
+                    if (!silent) { showNotification('Exercises loaded successfully!'); }
                 })
                 .catch(error => {
                     console.error('Error loading exercises:', error);
@@ -1340,15 +937,94 @@
             }
         });
 
+        // Chatbot functionality
+        const chatInput = document.getElementById('chatInput');
+        const chatSendBtn = document.getElementById('chatSendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatbotTyping = document.getElementById('chatbotTyping');
+
+        function appendMessage(text, isUser) {
+            const bubble = document.createElement('div');
+            bubble.className = 'p-4 max-w-[85%] leading-relaxed font-medium shadow-sm';
+            if(isUser) { bubble.classList.add('user', 'bg-brand-400', 'text-white', 'self-end'); } else { bubble.classList.add('bot', 'bg-white', 'border', 'border-gray-100', 'text-gray-700', 'self-start'); }
+            bubble.textContent = text;
+            chatMessages.insertBefore(bubble, chatbotTyping);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        async function sendChatMessage() {
+            const question = chatInput.value.trim();
+            if (!question) return;
+
+            // Clear input and show user message
+            chatInput.value = '';
+            appendMessage(question, true);
+
+            // Get current trimester context if available
+            let currentTrimester = "Unknown Trimester";
+            const trimesterEl = document.getElementById('trimester');
+            if (trimesterEl && trimesterEl.textContent !== 'First') {
+                currentTrimester = trimesterEl.textContent;
+            } else {
+                // Fallback to diet tab selection
+                const selectEl = document.getElementById('trimesterSelect');
+                if (selectEl) currentTrimester = selectEl.value;
+            }
+
+            // Show typing indicator
+            chatbotTyping.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/ask_chatbot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question: question,
+                        trimester: currentTrimester
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Hide typing
+                chatbotTyping.style.display = 'none';
+                
+                if (data.success) {
+                    appendMessage(data.response, false);
+                } else {
+                    appendMessage("⚠️ " + (data.response || data.error), false);
+                }
+            } catch (error) {
+                console.error("Chatbot error:", error);
+                chatbotTyping.style.display = 'none';
+                appendMessage("⚠️ Sorry, I'm having trouble connecting to my database right now. Please try again later.", false);
+            }
+        }
+
+        chatSendBtn.addEventListener('click', sendChatMessage);
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
         // Initialize default content when page loads
         document.addEventListener('DOMContentLoaded', function() {
-            // Load default baby growth
-            loadBabyGrowth('8');
+            // Check for saved conception date
+            const savedDate = localStorage.getItem('savedConceptionDate');
+            if (savedDate) {
+                document.getElementById('conceptionDate').value = savedDate;
+            } else {
+                // Set default date to 8 weeks ago for demo
+                const defaultDate = new Date();
+                defaultDate.setDate(defaultDate.getDate() - ((8 * 7) - 14)); // Roughly 8 weeks gestational
+                document.getElementById('conceptionDate').valueAsDate = defaultDate;
+            }
             
-            // Set default date to 8 weeks ago for demo
-            const defaultDate = new Date();
-            defaultDate.setDate(defaultDate.getDate() - (8 * 7));
-            document.getElementById('conceptionDate').valueAsDate = defaultDate;
+            // Auto-calculate on load which will sync and load all tab data automatically
+            calculatePregnancy(true);
+            showNotification('Welcome to AI-Mommy care assistant', 'welcome');
             
             // Test AI connection on load
             fetch('/test_ai')
@@ -1356,7 +1032,7 @@
                 .then(data => {
                     if (data.ai_working) {
                         console.log('✅ AI is working correctly:', data.test_response);
-                        showNotification('🤖 Gemini AI is ready!', 'success');
+                        // AI ready notification silent on load
                     } else {
                         console.warn('⚠ AI might have issues:', data.error);
                         showNotification('⚠ AI analyzer has limited functionality', 'error');
@@ -1367,8 +1043,212 @@
                     showNotification('❌ AI service unavailable', 'error');
                 });
                 
+            // Load logs initially
+            fetchBabyLogs();
+            
             console.log('🚀 Pregnancy App initialized successfully!');
         });
+        
+        // --- BABY MONITOR JS ---
+        let recognition = null;
+        let isVoiceAssistActive = false;
+        
+        // Init Speech Recognition if supported
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = function(event) {
+                const lastResult = event.results[event.results.length - 1];
+                const transcript = lastResult[0].transcript.trim().toLowerCase();
+                console.log("Voice Command heard:", transcript);
+                
+                if (transcript.includes('log feeding') || transcript.includes('start feeding') || transcript.includes('fed the baby')) {
+                    logActivity('Feeding', 'Logged via Voice Assistant');
+                    showNotification('🍼 Feeding logged successfully', 'success');
+                } else if (transcript.includes('log sleep') || transcript.includes('baby asleep') || transcript.includes('put baby to sleep')) {
+                    logActivity('Sleep', 'Logged via Voice Assistant');
+                    showNotification('😴 Sleep logged successfully', 'success');
+                } else if (transcript.includes('log diaper') || transcript.includes('changed diaper')) {
+                    logActivity('Diaper', 'Logged via Voice Assistant');
+                    showNotification('👶 Diaper change logged', 'success');
+                }
+            };
+            
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error", event.error);
+                if (event.error !== 'no-speech') {
+                    toggleVoiceAssistant(false);
+                }
+            };
+        }
+        
+        function toggleVoiceAssistant(forceState = null) {
+            if (!recognition) {
+                showNotification("Voice recognition not supported by your browser.", "error");
+                return;
+            }
+            
+            if (forceState !== null) isVoiceAssistActive = !forceState;
+            
+            if (isVoiceAssistActive) {
+                recognition.stop();
+                isVoiceAssistActive = false;
+                document.getElementById('voiceAssistStatus').textContent = "Voice Assistant: OFF";
+                document.getElementById('voiceAssistIcon').style.color = "#667eea";
+                document.getElementById('voiceAssistIcon').classList.remove('fa-beat-fade');
+                showNotification("Voice Assistant paused.", "info");
+            } else {
+                try {
+                    recognition.start();
+                    isVoiceAssistActive = true;
+                    document.getElementById('voiceAssistStatus').textContent = "Voice Assistant: LISTENING";
+                    document.getElementById('voiceAssistIcon').style.color = "#FF6F91";
+                    document.getElementById('voiceAssistIcon').classList.add('fa-beat-fade');
+                    showNotification("Voice Assistant actively listening for commands.", "success");
+                } catch (e) {
+                    console.error("Could not start recognition", e);
+                }
+            }
+        }
+        
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecordingCry = false;
+        
+        function recordCry() {
+            if (isRecordingCry) return; 
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showNotification("Audio recording not supported by this browser.", "error");
+                return;
+            }
+            
+            isRecordingCry = true;
+            document.getElementById('recordCryStatus').textContent = "Recording... (5s)";
+            document.getElementById('recordCryIcon').classList.add('fa-beat');
+            
+            navigator.mediaDevices.getUserMedia({ audio: true })
+                .then(stream => {
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.addEventListener("dataavailable", event => {
+                        audioChunks.push(event.data);
+                    });
+                    
+                    mediaRecorder.addEventListener("stop", () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        stream.getTracks().forEach(track => track.stop());
+                        
+                        document.getElementById('recordCryStatus').textContent = "Analyzing Audio...";
+                        document.getElementById('recordCryIcon').classList.remove('fa-beat');
+                        document.getElementById('recordCryIcon').classList.add('fa-spin');
+                        
+                        sendCryForAnalysis(audioBlob);
+                    });
+                    
+                    mediaRecorder.start();
+                    
+                    setTimeout(() => {
+                        if (mediaRecorder.state === 'recording') {
+                            mediaRecorder.stop();
+                        }
+                    }, 5000);
+                })
+                .catch(err => {
+                    console.error("Microphone error", err);
+                    isRecordingCry = false;
+                    document.getElementById('recordCryStatus').textContent = "Record Baby Cry";
+                    document.getElementById('recordCryIcon').classList.remove('fa-beat');
+                    showNotification("Microphone access denied or error.", "error");
+                });
+        }
+        
+        function sendCryForAnalysis(audioBlob) {
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'cry.webm');
+            
+            fetch('/analyze_audio', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                isRecordingCry = false;
+                document.getElementById('recordCryStatus').textContent = "Record Baby Cry";
+                document.getElementById('recordCryIcon').classList.remove('fa-spin');
+                
+                if (data.success) {
+                    document.getElementById('cryAnalysisResult').style.display = 'block';
+                    document.getElementById('cryCategory').textContent = data.cry_type;
+                    
+                    if(data.cry_type.includes('Hunger')) document.getElementById('cryCategory').className = 'risk-badge risk-high';
+                    else if(data.cry_type.includes('Sleepy')) document.getElementById('cryCategory').className = 'risk-badge risk-low';
+                    else document.getElementById('cryCategory').className = 'risk-badge risk-medium';
+                    
+                    document.getElementById('cryDetails').textContent = data.analysis;
+                    showNotification('Audio analyzed and logged successfully!', 'success');
+                    fetchBabyLogs(); 
+                } else {
+                    showNotification("AI Analysis failed: " + data.error, "error");
+                }
+            })
+            .catch(err => {
+                isRecordingCry = false;
+                document.getElementById('recordCryStatus').textContent = "Record Baby Cry";
+                document.getElementById('recordCryIcon').classList.remove('fa-spin');
+                showNotification("Network error sending audio.", "error");
+            });
+        }
+        
+        function logActivity(type, details) {
+            fetch('/log_activity', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ activity_type: type, details: details })
+            })
+            .then(r => r.json())
+            .then(data => {
+                fetchBabyLogs();
+            });
+        }
+        
+        function fetchBabyLogs() {
+            fetch('/get_logs')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    const tbody = document.getElementById('babyLogsTableBody');
+                    if (data.logs.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="3" style="padding: 15px; text-align: center; color: #666;">No logs yet. Be the first to track!</td></tr>';
+                        return;
+                    }
+                    
+                    let html = '';
+                    const recentLogs = data.logs.slice(-20).reverse(); 
+                    recentLogs.forEach(log => {
+                        let dt = new Date(log.timestamp);
+                        html += `
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 12px 15px;">${dt.toLocaleDateString()} ${dt.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</td>
+                                <td style="padding: 12px 15px;"><strong>${log.activity_type}</strong></td>
+                                <td style="padding: 12px 15px;">${log.details || ''}</td>
+                            </tr>
+                        `;
+                    });
+                    tbody.innerHTML = html;
+                }
+            });
+        }
+        
+        function downloadHealthSnapshot() {
+            window.open('/health_snapshot_pdf', '_blank');
+            showNotification('Downloading Weekly Health Snapshot PDF...', 'info');
+        }
     </script>
 </body>
 </html>

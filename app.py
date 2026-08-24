@@ -1,7 +1,15 @@
+import sys
+import os
+
+# Ensure safe console output encoding on Windows
+if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
+    sys.stderr.reconfigure(encoding='utf-8', errors='replace')
+
 from flask import Flask, render_template, request, jsonify, send_file
 from datetime import datetime, timedelta
 import json
-import os
 import base64
 import google.generativeai as genai
 from reportlab.lib.pagesizes import letter
@@ -15,7 +23,7 @@ import traceback
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
-load_dotenv()
+load_dotenv('.env')
 print("🔑 Loading environment variables...")
 
 # Configuration
@@ -52,34 +60,48 @@ class PregnancyScanAnalyzer:
         self._initialize_model()
     
     def _initialize_model(self):
-        """Initialize with the exact model you specified"""
-        try:
-            # Use an available model from the API
-            working_model = 'models/gemini-2.5-flash'  # ✅ FIXED: Changed to available model
-            print(f"🔄 Initializing with working model: {working_model}")
-            self.model = genai.GenerativeModel(working_model)
-            
-            # Test with a simple request
-            test_response = self.model.generate_content("Hello, respond with 'AI Ready' if you're working.")
-            if test_response and test_response.text:
-                print(f"✅ Model '{working_model}' initialized successfully")
-                print(f"🤖 Test response: {test_response.text}")
-            else:
-                raise ValueError("Test response failed")
-                
-        except Exception as e:
-            print(f"❌ Working model failed: {e}")
-            # Fallback to other models
+        """Initialize with available Gemini models with fallback"""
+        models_to_try = [
+            'gemini-2.5-flash',
+            'gemini-1.5-flash',
+            'gemini-1.5-pro',
+            'gemini-pro',
+            'models/gemini-2.5-flash'
+        ]
+        
+        for model_name in models_to_try:
             try:
-                print("🔄 Trying fallback: gemini-1.5-flash")
-                self.model = genai.GenerativeModel('gemini-1.5-flash')
-                test_response = self.model.generate_content("Test")
+                print(f"🔄 Trying to initialize model: {model_name}")
+                self.model = genai.GenerativeModel(model_name)
+                
+                # Test with a simple request
+                test_response = self.model.generate_content("Hello, respond with 'AI Ready' if you're working.")
                 if test_response and test_response.text:
-                    print("✅ Fallback model 'gemini-1.5-flash' initialized successfully")
+                    print(f"✅ Model '{model_name}' initialized successfully")
+                    print(f"🤖 Test response: {test_response.text}")
                     return
-            except Exception as e2:
-                print(f"❌ Fallback also failed: {e2}")
-            raise Exception("❌ No working Gemini models found.")
+            except Exception as e:
+                print(f"❌ Model {model_name} failed: {e}")
+                
+        raise Exception("❌ No working Gemini models found. All fallbacks failed.")
+
+    def generate_content_with_fallback(self, contents):
+        """Generate content with automatic fallback on rate limit errors"""
+        try:
+            return self.model.generate_content(contents)
+        except Exception as e:
+            error_str = str(e).lower()
+            if "quota" in error_str or "limit" in error_str or "429" in error_str:
+                print(f"⚠️ Rate limit hit. Trying fallbacks... ({error_str[:50]})")
+                fallbacks = ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro']
+                for m_name in fallbacks:
+                    try:
+                        print(f"🔄 Inference fallback trying: {m_name}")
+                        fallback_model = genai.GenerativeModel(m_name)
+                        return fallback_model.generate_content(contents)
+                    except Exception as fallback_e:
+                        print(f"❌ Inference Fallback {m_name} failed: {fallback_e}")
+            raise e
     
     def analyze_scan_image(self, image_path, scan_type, gestational_age):
         """Analyze pregnancy scan images using Gemini 2.5 Flash"""
@@ -104,8 +126,8 @@ class PregnancyScanAnalyzer:
             
             print("🔄 Sending to Gemini...")
             
-            # Generate content with the image
-            response = self.model.generate_content([
+            # Generate content with the image using robust fallback
+            response = self.generate_content_with_fallback([
                 prompt,
                 image
             ])
@@ -377,6 +399,35 @@ PREGNANCY_DATA = {
                 "High sodium foods",
                 "Raw seafood"
             ]
+        },
+        "Fourth Trimester": {
+            "foods_to_eat_veg": [
+                {"name": "Oats", "benefit": "Supports milk production and provides energy"},
+                {"name": "Spinach", "benefit": "Replenishes iron"},
+                {"name": "Lentils", "benefit": "Protein for tissue repair"},
+                {"name": "Sweet Potatoes", "benefit": "Vitamin A and energy"}
+            ],
+            "foods_to_eat_non_veg": [
+                {"name": "Chicken Soup", "benefit": "Hydration and protein"},
+                {"name": "Salmon", "benefit": "Omega-3s for baby's brain via breastmilk"},
+                {"name": "Eggs", "benefit": "Quick, easy protein and choline"},
+                {"name": "Beef", "benefit": "Iron to rebuild blood supply"}
+            ],
+            "dry_fruits": [
+                {"name": "Almonds", "benefit": "Calcium and healthy fats"},
+                {"name": "Walnuts", "benefit": "Brain-boosting Omega-3s"},
+                {"name": "Dates", "benefit": "Energy and natural sweetness"}
+            ],
+            "fruits": [
+                {"name": "Papaya", "benefit": "Helps with digestion (if nursing safe)"},
+                {"name": "Oranges", "benefit": "Vitamin C for healing"},
+                {"name": "Bananas", "benefit": "Potassium"}
+            ],
+            "foods_to_avoid": [
+                "Excessive caffeine",
+                "High-mercury fish",
+                "Highly processed foods"
+            ]
         }
     },
     "exercises": {
@@ -399,6 +450,13 @@ PREGNANCY_DATA = {
             {"name": "Birth Ball Exercises", "duration": "10-15 mins", "benefits": "Relieves back pain, optimal baby position"},
             {"name": "Kegel Exercises", "duration": "5-10 mins", "benefits": "Prepares for delivery and recovery"},
             {"name": "Breathing Exercises", "duration": "5-10 mins", "benefits": "Prepares for labor, reduces anxiety"}
+        ],
+        "Fourth Trimester": [
+            {"name": "Walking", "duration": "15-20 mins", "benefits": "Gentle cardio, fresh air for mood"},
+            {"name": "Kegel Exercises", "duration": "5-10 mins", "benefits": "Pelvic floor recovery"},
+            {"name": "Deep Belly Breathing", "duration": "5-10 mins", "benefits": "Core reconnection"},
+            {"name": "Gentle Stretching", "duration": "10-15 mins", "benefits": "Relieves nursing posture aches"},
+            {"name": "Pelvic Tilts", "duration": "5 mins", "benefits": "Gentle core awakening"}
         ]
     }
 }
@@ -419,13 +477,16 @@ def test_route():
 def calculate_trimester():
     try:
         data = request.json
-        last_period_date = datetime.strptime(data['conception_date'], '%Y-%m-%d')
+        conception_date = datetime.strptime(data['conception_date'], '%Y-%m-%d')
         today = datetime.now()
         
-        # Calculate from FIXED conception date
-        days_pregnant = (today - last_period_date).days
-        weeks_pregnant = days_pregnant // 7
-        remaining_days = days_pregnant % 7
+        # Gestational age is typically calculated from LMP (Last Menstrual Period)
+        # LMP is approx 14 days before conception date
+        lmp_date = conception_date - timedelta(days=14)
+        
+        days_pregnant = (today - lmp_date).days
+        weeks_pregnant = max(0, days_pregnant // 7)
+        remaining_days = max(0, days_pregnant % 7)
         
         total_days = 280
         days_remaining = max(0, total_days - days_pregnant)
@@ -434,11 +495,18 @@ def calculate_trimester():
             trimester = "First Trimester"
         elif weeks_pregnant < 28:
             trimester = "Second Trimester"
-        else:
+        elif weeks_pregnant < 40 and days_pregnant < 280:
             trimester = "Third Trimester"
+        else:
+            trimester = "Fourth Trimester"
         
-        # Due date is fixed based on conception date
-        due_date = last_period_date + timedelta(days=280)
+        # Postpartum tracking logic
+        is_postpartum = days_pregnant >= 280
+        postpartum_days = max(0, days_pregnant - 280)
+        postpartum_weeks = postpartum_days // 7
+        
+        # Due date is exactly 280 days from LMP
+        due_date = lmp_date + timedelta(days=280)
         progress_percentage = min(100, max(0, (days_pregnant / total_days) * 100))
         
         print(f"📅 Trimester calculated: {weeks_pregnant} weeks, {trimester}")
@@ -452,7 +520,10 @@ def calculate_trimester():
             'due_date': due_date.strftime('%B %d, %Y'),
             'progress_percentage': round(progress_percentage, 1),
             'current_date': today.strftime('%B %d, %Y'),
-            'conception_date': last_period_date.strftime('%B %d, %Y')
+            'conception_date': conception_date.strftime('%B %d, %Y'),
+            'is_postpartum': is_postpartum,
+            'postpartum_days': postpartum_days,
+            'postpartum_weeks': postpartum_weeks
         })
     except Exception as e:
         app.logger.error(f"Error in calculate_trimester: {str(e)}")
@@ -694,7 +765,236 @@ def test_ai():
             'error': str(e)
         })
 
+@app.route('/ask_chatbot', methods=['POST'])
+def ask_chatbot():
+    """Handle safety chatbot inquiries"""
+    try:
+        data = request.json
+        question = data.get('question')
+        trimester = data.get('trimester', 'Unknown Trimester')
+        
+        if not question:
+            return jsonify({'success': False, 'error': 'No question provided'})
+            
+        if scan_analyzer is None or scan_analyzer.model is None:
+            return jsonify({
+                'success': False, 
+                'error': 'AI assistant is currently unavailable.',
+                'response': 'I apologize, but my AI core is currently sleeping. Please consult your physician for this question.'
+            })
+            
+        print(f"🤖 Chatbot received question: {question} (Context: {trimester})")
+        
+        # Craft a safe, scoped prompt for pregnancy and postpartum advice
+        safety_prompt = f"""You are 'MommyCare Assistant', a helpful, empathetic, and knowledgeable AI companion for mothers both during pregnancy and in the postpartum (Fourth Trimester) phase.
+        
+Context: The mother is currently in her: {trimester}.
+Mother's Question: "{question}"
+
+Instructions:
+1. Provide a direct, compassionate, and easy-to-understand answer.
+2. If the question is about food/diet safety, state clearly if it's generally safe, should be eaten in moderation, or avoided completely based on ACOG/medical standards.
+3. If the question is medical, symptom-related, or about newborn care, provide general educational information but DO NOT diagnose.
+4. Keep the response to 2-3 short paragraphs max to be readable in a chat window.
+5. ALWAYS conclude by reminding the mother to confirm with her own healthcare provider or pediatrician (e.g., "Always double-check with your doctor or pediatrician!").
+"""
+
+        response = scan_analyzer.generate_content_with_fallback(safety_prompt)
+        
+        if not response or not response.text:
+            raise ValueError("Empty response generated")
+            
+        return jsonify({
+            'success': True,
+            'response': response.text
+        })
+        
+    except Exception as e:
+        print(f"💥 Chatbot error: {str(e)}")
+        return jsonify({
+            'success': False,
+            'error': str(e),
+            'response': "I encountered an error finding that information. For your safety, please ask your healthcare provider."
+        })
+
+# ===== BABY MONITOR & LOGS ROUTES =====
+
+BABY_LOGS_FILE = 'baby_logs.json'
+
+def load_baby_logs():
+    if os.path.exists(BABY_LOGS_FILE):
+        try:
+            with open(BABY_LOGS_FILE, 'r') as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
+
+def save_baby_log(log_entry):
+    logs = load_baby_logs()
+    if 'timestamp' not in log_entry:
+        log_entry['timestamp'] = datetime.now().isoformat()
+    logs.append(log_entry)
+    with open(BABY_LOGS_FILE, 'w') as f:
+        json.dump(logs, f, indent=4)
+    return log_entry
+
+@app.route('/log_activity', methods=['POST'])
+def log_activity():
+    try:
+        data = request.json
+        if not data or 'activity_type' not in data:
+            return jsonify({'success': False, 'error': 'Missing activity type'})
+        
+        entry = save_baby_log(data)
+        return jsonify({'success': True, 'log': entry})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/get_logs', methods=['GET'])
+def get_logs():
+    return jsonify({'success': True, 'logs': load_baby_logs()})
+
+@app.route('/analyze_audio', methods=['POST'])
+def analyze_audio():
+    try:
+        if 'audio' not in request.files:
+            return jsonify({'success': False, 'error': 'No audio file uploaded'})
+            
+        audio_file = request.files['audio']
+        audio_bytes = audio_file.read()
+        
+        if not audio_bytes:
+            return jsonify({'success': False, 'error': 'Empty audio file'})
+            
+        print("🎙️ Analyzing baby audio...")
+        
+        if scan_analyzer is None or scan_analyzer.model is None:
+            return jsonify({'success': False, 'error': 'AI model unavailable'})
+            
+        prompt = """Listen to this audio clip of a baby. 
+1. Determine if it's a cry (hunger, sleepy, pain/discomfort) or just babbling/cooing.
+2. Provide a brief, empathetic explanation of what the baby might need.
+3. Suggest a quick soothing tip.
+Format the response clearly."""
+        
+        mime_type = audio_file.mimetype if audio_file.mimetype else 'audio/webm'
+        
+        response = scan_analyzer.generate_content_with_fallback([
+            prompt,
+            {'mime_type': mime_type, 'data': audio_bytes}
+        ])
+        
+        if response and response.text:
+            analysis = response.text
+            
+            cry_type = "Unknown"
+            if "hunger" in analysis.lower(): cry_type = "Hunger Cry"
+            elif "sleep" in analysis.lower() or "tired" in analysis.lower(): cry_type = "Sleepy Cry"
+            elif "pain" in analysis.lower() or "discomfort" in analysis.lower(): cry_type = "Discomfort Cry"
+            else: cry_type = "General Cry/Babble"
+            
+            save_baby_log({
+                'activity_type': 'Cry Analysis',
+                'details': f"Analyzed as: {cry_type}",
+                'ai_analysis': analysis
+            })
+            
+            return jsonify({'success': True, 'analysis': analysis, 'cry_type': cry_type})
+        else:
+            return jsonify({'success': False, 'error': 'No response from AI'})
+            
+    except Exception as e:
+        print(f"💥 Audio Analysis error: {str(e)}")
+        traceback.print_exc()
+        return jsonify({'success': False, 'error': str(e)})
+
+@app.route('/health_snapshot_pdf')
+def health_snapshot_pdf():
+    try:
+        logs = load_baby_logs()
+        seven_days_ago = datetime.now() - timedelta(days=7)
+        recent_logs = []
+        for log in logs:
+            try:
+                log_time = datetime.fromisoformat(log.get('timestamp', ''))
+                if log_time >= seven_days_ago:
+                    recent_logs.append(log)
+            except:
+                pass
+                
+        buffer = io.BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        title_style = ParagraphStyle('Title', parent=styles['Heading1'], textColor=colors.HexColor('#667eea'), alignment=1)
+        story.append(Paragraph("Baby Health Snapshot - Weekly Report", title_style))
+        story.append(Spacer(1, 20))
+        
+        story.append(Paragraph("Weekly Summary", styles['Heading2']))
+        feedings = sum(1 for l in recent_logs if l.get('activity_type', '').lower() == 'feeding')
+        sleeps = sum(1 for l in recent_logs if l.get('activity_type', '').lower() == 'sleep')
+        diapers = sum(1 for l in recent_logs if l.get('activity_type', '').lower() == 'diaper')
+        cries = sum(1 for l in recent_logs if 'cry' in l.get('activity_type', '').lower())
+        
+        summary_data = [
+            ["Total Feedings:", str(feedings)],
+            ["Sleep Sessions:", str(sleeps)],
+            ["Diaper Changes:", str(diapers)],
+            ["Cry Analyses:", str(cries)]
+        ]
+        t = Table(summary_data, colWidths=[150, 100])
+        t.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), colors.lightgrey),
+            ('GRID', (0, 0), (-1, -1), 1, colors.black),
+            ('PADDING', (0, 0), (-1, -1), 8),
+        ]))
+        story.append(t)
+        story.append(Spacer(1, 20))
+        
+        story.append(Paragraph("Recent Activity Log", styles['Heading2']))
+        if recent_logs:
+            log_data = [["Date", "Time", "Activity", "Details"]]
+            for log in reversed(recent_logs[-20:]):
+                try:
+                    dt = datetime.fromisoformat(log.get('timestamp', ''))
+                    log_data.append([
+                        dt.strftime('%b %d'),
+                        dt.strftime('%I:%M %p'),
+                        log.get('activity_type', 'Unknown'),
+                        str(log.get('details', ''))[:50]
+                    ])
+                except Exception:
+                    continue
+                
+            lt = Table(log_data)
+            lt.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#667eea')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('GRID', (0, 0), (-1, -1), 1, colors.black),
+                ('PADDING', (0, 0), (-1, -1), 6),
+                ('FONTSIZE', (0, 0), (-1, -1), 9),
+            ]))
+            story.append(lt)
+        else:
+            story.append(Paragraph("No logs found for the past week.", styles['Normal']))
+            
+        doc.build(story)
+        buffer.seek(0)
+        
+        return send_file(
+            buffer,
+            as_attachment=True,
+            download_name=f"Baby_Health_Snapshot_{datetime.now().strftime('%Y%m%d')}.pdf",
+            mimetype='application/pdf'
+        )
+    except Exception as e:
+        app.logger.error(f"Error generating snapshot PDF: {str(e)}")
+        return jsonify({'success': False, 'error': str(e)})
+
 if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5000))
     print("🚀 Starting Pregnancy Wellness Application...")
-    print("🌐 Access the application at: http://localhost:5000")
-    app.run(debug=True, port=5000, host='0.0.0.0')
+    print(f"🌐 Access the application at: http://localhost:{port}")
+    app.run(debug=True, port=port, host='0.0.0.0')
